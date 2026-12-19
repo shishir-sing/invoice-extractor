@@ -1,0 +1,13 @@
+doc_id,vendor_name,gstin,invoice_number,invoice_date,total_amount
+inv01.pdf,Sharma Electricals Pvt Ltd,07AABCS1234F1Z5,SE/2026/0412,2026-03-05,8850.00
+inv02.pdf,Greenleaf Stationers,09AAFCG5521K1ZP,GL-88231,2026-01-17,7756.00
+inv03.pdf,Kapoor & Sons Traders,06AAGFK9087M1Z2,KST-0097,2026-02-28,36993.00
+inv04.pdf,BlueWave Cloud Services,29AAHCB7710P1ZK,BW-INV-30418,2026-04-02,20060.00
+inv05.pdf,Delhi Tech Repairs,07AAJFD4412C1ZQ,DTR/1123,2026-05-11,8614.00
+inv06.pdf,Northwind Office Supply,,NW-55120,2026-02-09,149.50
+inv07.jpg,Singh Kirana & General Store,,1043,2026-03-21,1565.00
+inv08.jpg,Metro Auto Care,07AAKFM3321D1ZB,MAC/0788,2026-04-14,7139.00
+inv09.jpg,Asha Medical Hall,07AALFA6654E1ZR,AMH-2210,2026-01-30,2094.40
+inv10.jpg,Tulsi Sweets,,T-6612,2026-03-08,2436.00
+inv11.pdf,Rao Consulting LLP,36AAMFR8800H1Z1,RC-0045,,29500.00
+inv12.jpg,,07AANFV1122J1Z8,VH/301,2026-04-25,5357.20
