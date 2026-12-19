@@ -30,6 +30,8 @@ PROMPT = """Extract these 5 fields from the invoice image/PDF:
 Rate each field's confidence as 'high', 'medium', or 'low'. Do NOT invent missing or cropped values—return null."""
 
 class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self._send_json(200, {"status": "ok", "message": "BillFlow AI /api/extract is live"})
     def do_POST(self):
         try:
             content_length = int(self.headers.get("Content-Length", 0))
