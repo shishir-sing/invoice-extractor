@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F2A24" />
-  <title>BillFlow AI · Product Teardown &amp; Interactive Review Lab</title>
+  <title>BillFlow AI · AI Product Prototype and Design Study</title>
   <meta
     name="description"
-    content="An interactive AI Product Manager case study for BillFlow AI by Shishir Singh: GST invoice extraction, confidence calibration, routing policy trade-offs, a playable human-review queue with live upload support, and ROI modeling for Indian SMBs."
+    content="An interactive AI Product Prototype and Design Study for BillFlow AI by Shishir Singh: GST invoice extraction, confidence routing trade-offs, a playable human-review queue with live upload, and assumption-driven ROI modeling for Indian SMBs."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,11 +55,7 @@
       --green: #146C43;
       --green-soft: #E3F4EC;
     }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    html { scroll-behavior: smooth; }
     body {
       background: var(--bg);
       color: #16211E;
@@ -67,54 +63,17 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
-
-    h1, h2, h3 {
-      font-family: "Fraunces", Georgia, serif;
-      letter-spacing: -0.025em;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
+    h1, h2, h3 { font-family: "Fraunces", Georgia, serif; letter-spacing: -0.025em; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     #scroll-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 4px;
-      width: 0%;
-      background: var(--amber);
-      z-index: 50;
-      transition: width 0.08s linear;
+      position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+      background: var(--amber); z-index: 50; transition: width 0.08s linear;
     }
-
-    .bar-fill {
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .cell-green {
-      background: var(--green-soft);
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    .cell-amber {
-      background: var(--amber-soft);
-      color: #8A6200;
-      font-weight: 700;
-    }
-
-    .cell-red {
-      background: var(--red-soft);
-      color: var(--red);
-      font-weight: 700;
-    }
-
-    input[type="range"] {
-      accent-color: #F4B400;
-      cursor: pointer;
-    }
-
+    .bar-fill { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .cell-green { background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .cell-amber { background: var(--amber-soft); color: #8A6200; font-weight: 700; }
+    .cell-red { background: var(--red-soft); color: var(--red); font-weight: 700; }
+    input[type="range"] { accent-color: #F4B400; cursor: pointer; }
     .invoice-paper {
       background: #FFFEFA;
       background-image: radial-gradient(#E4E2DA 0.7px, transparent 0.7px);
@@ -123,14 +82,13 @@
   </style>
 </head>
 <body class="selection:bg-amberGuard/30 selection:text-forest">
-  <!-- Pinned Amber Scroll Progress Bar -->
   <div id="scroll-progress" aria-hidden="true"></div>
 
   <!-- HERO BANNER -->
   <header class="bg-forest text-white border-b-[8px] border-amberGuard">
     <div class="max-w-[1000px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
       <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-mono text-emerald-100/90 tracking-wide">
-        <span>AI Product Case Study</span>
+        <span>AI Product Prototype and Design Study</span>
         <span aria-hidden="true">·</span>
         <span>Human-in-the-Loop AP</span>
         <span aria-hidden="true">·</span>
@@ -139,63 +97,48 @@
         <span>Shishir Singh</span>
       </div>
 
-      <h1 class="mt-5 text-4xl sm:text-6xl lg:text-[68px] font-extrabold leading-[1.03] max-w-4xl">
-        Invoices that review themselves—<em class="italic font-semibold text-amberGuard not-italic underline decoration-amberGuard/40 underline-offset-8">except the total</em>
+      <h1 class="mt-5 text-4xl sm:text-6xl lg:text-[64px] font-extrabold leading-[1.05] max-w-4xl">
+        Assisted invoice entry: <em class="italic font-semibold text-amberGuard not-italic underline decoration-amberGuard/40 underline-offset-8">humans check the total</em>, the model does the typing.
       </h1>
 
       <p class="mt-6 text-lg sm:text-xl text-emerald-50/90 max-w-2xl leading-relaxed">
-        BillFlow AI automates GST invoice extraction for Indian SMBs—e-commerce &amp; D2C brands, retail distributors, logistics providers, agencies, and contracting firms—using a Gemini fallback pipeline and a human-in-the-loop review queue built around zero payment-total surprises.
+        BillFlow AI is a working prototype for Indian SMB accounts payable teams—using a Gemini fallback pipeline and a human-in-the-loop review queue designed to cut manual typing while keeping human eyes on every grand total.
       </p>
 
       <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">1.67/5</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Avg fields verified per bill (Policy D)</div>
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">0.0%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Hallucinations (0/5 blank fields)</div>
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
           <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">66.6%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Less review work (Policy D)</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Fewer fields to check (synthetic set, Policy D)</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">41.7%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">False-flag insight found in v1</div>
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">48/mo</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Break-even invoices (assumption-driven)</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">4</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Routing policies compared (A–D)</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">1</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Design bug found (absent vs. uncertain)</div>
         </div>
       </div>
 
       <div class="mt-9 flex flex-wrap items-center gap-3">
-        <a
-          href="#demo"
-          class="inline-flex items-center gap-2 rounded-full bg-amberGuard text-forest font-bold px-6 py-3 text-sm sm:text-base hover:brightness-105 transition"
-        >
+        <a href="#demo" class="inline-flex items-center gap-2 rounded-full bg-amberGuard text-forest font-bold px-6 py-3 text-sm sm:text-base hover:brightness-105 transition">
           Try the live review demo
         </a>
-        <a
-          href="#roi"
-          class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition"
-        >
+        <a href="#roi" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
           Play with unit economics
         </a>
-        <a
-          href="https://github.com/shishir-sing/invoice-extractor"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition"
-        >
+        <a href="https://github.com/shishir-sing/invoice-extractor" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
           GitHub Repo
         </a>
-        <a
-          href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition"
-        >
+        <a href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
           Read PRD
         </a>
       </div>
+    </div>
   </header>
 
   <main>
@@ -216,9 +159,7 @@
               <h3 class="text-2xl font-bold text-forest">Ramesh</h3>
               <span class="rounded-full bg-sageSoft text-sage border border-sage/25 px-3 py-1 text-xs font-mono font-semibold">AP Clerk · Primary</span>
             </div>
-            <p class="mt-2 text-sm text-muted">
-              Processes 50–100 supplier, courier, packaging, and utility bills daily for a fast-growing D2C or multi-branch SMB.
-            </p>
+            <p class="mt-2 text-sm text-muted">Processes 50–100 supplier, courier, packaging, and utility bills daily for a fast-growing D2C or multi-branch SMB.</p>
             <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
               <li>Wants to clear the daily queue before payment cutoff</li>
               <li>Struggles with blurry mobile photos and cluttered PDFs</li>
@@ -231,9 +172,7 @@
               <h3 class="text-2xl font-bold text-forest">Priya</h3>
               <span class="rounded-full bg-amberSoft text-[#8A6200] border border-amberGuard/40 px-3 py-1 text-xs font-mono font-semibold">Finance Manager · Secondary</span>
             </div>
-            <p class="mt-2 text-sm text-muted">
-              Oversees vendor payouts, GSTR-2B ITC reconciliation, and budgets across warehouses, marketing, stores, and projects.
-            </p>
+            <p class="mt-2 text-sm text-muted">Oversees vendor payouts, GSTR-2B ITC reconciliation, and budgets across warehouses, marketing, stores, and projects.</p>
             <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
               <li>Demands zero silent overpayments on grand totals</li>
               <li>Needs immutable audit trails of human edits &amp; review time</li>
@@ -246,9 +185,7 @@
               <h3 class="text-2xl font-bold text-forest">Arjun</h3>
               <span class="rounded-full bg-alabaster text-ink border border-hairline px-3 py-1 text-xs font-mono font-semibold">Ops / Procurement</span>
             </div>
-            <p class="mt-2 text-sm text-muted">
-              Warehouse manager, store lead, or procurement executive forwarding PDFs and smartphone photos of delivery receipts to AP.
-            </p>
+            <p class="mt-2 text-sm text-muted">Warehouse manager, store lead, or procurement executive forwarding PDFs and smartphone photos of delivery receipts to AP.</p>
             <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
               <li>Gets frequent follow-up pings when vendor headers are cropped</li>
               <li>Needs fast confirmation that a bill is legible and received</li>
@@ -260,11 +197,9 @@
               <h3 class="text-2xl font-bold text-forest">AI Product / Ops Lead</h3>
               <span class="rounded-full bg-forest/10 text-forest border border-forest/20 px-3 py-1 text-xs font-mono font-semibold">System Admin</span>
             </div>
-            <p class="mt-2 text-sm text-muted">
-              Monitors extraction accuracy, fallback rates (<code class="font-mono text-xs">gemini-3.8-flash</code> → <code class="font-mono text-xs">3.5-flash-lite</code>), and policy thresholds.
-            </p>
+            <p class="mt-2 text-sm text-muted">Monitors extraction accuracy, fallback rates (<code class="font-mono text-xs">gemini-3.8-flash</code> → <code class="font-mono text-xs">3.5-flash-lite</code>), and policy thresholds.</p>
             <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
-              <li>Maximizes Straight-Through Rate while locking total leaks at 0%</li>
+              <li>Balances clerk workload against silent payment-total errors</li>
               <li>Compares Policies A–D before shifting live routing rules</li>
             </ul>
           </article>
@@ -275,12 +210,12 @@
     <!-- CHAPTER 2: THE PIPELINE & SMOKE TEST FINDINGS -->
     <section class="border-b border-hairline py-16 sm:py-20">
       <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 2 · The Pipeline &amp; Smoke Test</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 2 · The Pipeline &amp; Synthetic Smoke Test</p>
         <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          100% accuracy still hid a 41.7% workflow bug
+          A clean synthetic smoke test still exposed a workflow bug
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) plus line-item rows with automatic model fallback on HTTP 429/503 errors. Running <code class="font-mono text-sm">score.py</code> on the 12-invoice smoke test produced spotless extraction—and uncovered a classic product design bug.
+          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) plus line-item rows with automatic model fallback on HTTP 429/503 errors. <strong>Tested on 12 computer-generated (synthetic) invoices, 5 with a field deliberately missing. This validates the pipeline mechanics, not real-world accuracy.</strong>
         </p>
 
         <div class="mt-8 rounded-2xl bg-white border border-hairline p-6 sm:p-7 space-y-5" id="smoke-bars"></div>
@@ -288,10 +223,10 @@
         <div class="mt-6 rounded-2xl bg-amberSoft border-l-[6px] border-amberGuard p-6">
           <div class="font-mono text-xs uppercase tracking-wider font-bold text-[#8A6200]">The Real v1 Product Finding</div>
           <h3 class="mt-1 text-xl sm:text-2xl font-bold text-forest">
-            Conflating absent fields with low confidence flagged 41.7% (5/12) of perfectly extracted invoices for review.
+            Conflating absent fields with low confidence flagged 41.7% (5/12) of perfectly extracted synthetic invoices for review.
           </h3>
           <p class="mt-2 text-sm sm:text-base text-ink/90 leading-relaxed">
-            When a cash memo legitimately had no GSTIN or a cropped photo had no visible vendor name, the model correctly returned <code class="font-mono bg-white/80 px-1 rounded">null</code>—but marked confidence as <code class="font-mono bg-white/80 px-1 rounded">low</code>. <strong>v2 Fix:</strong> Add a separate <code class="font-mono bg-white/80 px-1 rounded">presence_status</code> field (<code class="font-mono">present</code> / <code class="font-mono">absent</code> / <code class="font-mono">unreadable</code>) decoupled from <code class="font-mono">confidence</code> (<code class="font-mono">high</code> / <code class="font-mono">medium</code> / <code class="font-mono">low</code>) to cut false flags below 5%.
+            The 41.7% rate reflects this test set's design (5 of 12 documents had a field removed on purpose), not a real-world frequency. When a cash memo legitimately had no GSTIN or a cropped photo had no visible vendor name, the model correctly returned <code class="font-mono bg-white/80 px-1 rounded">null</code>—but marked confidence as <code class="font-mono bg-white/80 px-1 rounded">low</code>. <strong>v2 Fix:</strong> Add a separate <code class="font-mono bg-white/80 px-1 rounded">presence_status</code> field (<code class="font-mono">present</code> / <code class="font-mono">absent</code> / <code class="font-mono">unreadable</code>) decoupled from <code class="font-mono">confidence</code> (<code class="font-mono">high</code> / <code class="font-mono">medium</code> / <code class="font-mono">low</code>).
           </p>
         </div>
       </div>
@@ -305,7 +240,7 @@
           Four policies, one safe launch default
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          From <code class="font-mono text-sm">threshold_analysis.py</code>: every routing rule trades clerk workload against silent error risk. Because a single wrong <code class="font-mono text-sm">total_amount</code> breaks trust in AP, v1 ships with <strong>Policy D</strong>.
+          From <code class="font-mono text-sm">threshold_analysis.py</code> on the 12-document synthetic set: every routing rule trades clerk workload against silent error risk. Because checking one field takes ~25s (~₹1.74 at ₹250/hr, assumption) while a leaked wrong total can cost ₹2,500+ (assumption), v1 defaults to <strong>Policy D</strong>.
         </p>
 
         <div class="mt-7 overflow-x-auto rounded-2xl border border-hairline bg-white">
@@ -314,10 +249,10 @@
               <tr>
                 <th class="py-3.5 px-4">Policy</th>
                 <th class="py-3.5 px-4">Flagging Rule</th>
-                <th class="py-3.5 px-4 text-center">STR</th>
+                <th class="py-3.5 px-4 text-center">Doc-Level STR</th>
                 <th class="py-3.5 px-4 text-center">Error Leak</th>
                 <th class="py-3.5 px-4 text-center">Avg Fields/Doc</th>
-                <th class="py-3.5 px-4 text-center">Workload Cut</th>
+                <th class="py-3.5 px-4 text-center">Field Workload Cut</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-hairline tabular-nums font-mono text-[13px]">
@@ -356,8 +291,8 @@
             </tbody>
           </table>
         </div>
-       <p class="mt-3 text-xs text-muted font-mono">
-          ★ Recommended v1 Launch Default — justified by asymmetric error cost (~₹1.74 for 25s of clerk review vs. ₹2,500+ wrong-total penalty). Note: n=12 smoke test validates pipeline mechanics; production thresholds will be calibrated on 30–50 messy MIDD scans.
+        <p class="mt-3 text-xs text-muted font-mono leading-relaxed">
+          ★ Recommended v1 Launch Default — justified by asymmetric error cost (~₹1.74 for 25s of review vs. ₹2,500+ wrong-total penalty, both assumptions). Note: Error leak is 0 for every policy on the clean synthetic set (n=12) because the model made no mistakes, so this table shows workload, not risk. Real policy differences require the degraded-scan stress test.
         </p>
       </div>
     </section>
@@ -371,7 +306,6 @@
             <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest">Human Review Queue</h2>
           </div>
 
-          <!-- Policy Toggle -->
           <div class="flex flex-wrap items-center gap-1 rounded-full bg-white border border-hairline p-1" role="group" aria-label="Routing policy toggle">
             <button data-policy="A" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy A</button>
             <button data-policy="B" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy B</button>
@@ -381,19 +315,14 @@
         </div>
 
         <p class="mt-3 text-muted text-sm sm:text-base max-w-3xl">
-          Test three pre-loaded smoke-test invoices with zero API calls, or upload your own PDF/JPG/PNG bill to call the live <code class="font-mono text-sm">/api/extract</code> Vercel serverless function.
+          Test three pre-loaded synthetic smoke-test invoices with zero API calls, or upload your own PDF/JPG/PNG bill to call the live <code class="font-mono text-sm">/api/extract</code> Vercel serverless function.
         </p>
 
-        <!-- Source Mode Bar: Pre-loaded Samples vs Live Upload -->
-        <div class="mt-6 grid lg:grid-cols-12 gap-4 items-stretch">
+        <div class="mt-6 grid lg:grid-cols-12 gap-4 items-start">
           <div class="lg:col-span-7 flex flex-wrap gap-2 items-center" id="sample-buttons"></div>
 
           <div class="lg:col-span-5">
-            <label
-              for="live-upload-input"
-              id="upload-dropzone"
-              class="flex items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sage/40 bg-sageSoft/40 hover:bg-sageSoft/70 px-4 py-3 cursor-pointer transition text-center"
-            >
+            <label for="live-upload-input" id="upload-dropzone" class="flex items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sage/40 bg-sageSoft/40 hover:bg-sageSoft/70 px-4 py-3 cursor-pointer transition text-center">
               <svg class="w-5 h-5 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
               </svg>
@@ -402,15 +331,16 @@
               </span>
               <input id="live-upload-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr-only" />
             </label>
+            <p class="mt-2 text-[11px] font-mono text-muted text-center">
+              Don't upload bills with personal data. Files are processed in memory by this app to extract fields and are not stored.
+            </p>
           </div>
         </div>
 
-        <!-- Status Banner for Live Upload -->
         <div id="upload-status" class="hidden mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm font-mono"></div>
 
         <!-- Side-by-Side Workspace -->
         <div class="mt-5 grid lg:grid-cols-12 gap-6 rounded-3xl bg-white border border-hairline p-5 sm:p-7">
-          <!-- Left Pane: Stylized Invoice / Uploaded Preview -->
           <div class="lg:col-span-6 invoice-paper rounded-2xl border border-hairline p-5 sm:p-6 flex flex-col justify-between min-h-[340px]">
             <div>
               <div class="flex items-center justify-between text-xs font-mono text-muted border-b border-hairline pb-3">
@@ -425,7 +355,6 @@
             </div>
           </div>
 
-          <!-- Right Pane: Editable Extracted Fields + Line Items -->
           <div class="lg:col-span-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
@@ -436,8 +365,8 @@
 
               <div class="mt-5 pt-4 border-t border-hairline">
                 <h4 class="font-mono text-xs uppercase tracking-wider text-muted font-bold mb-2">
-          Line Items <span class="font-normal normal-case">(v1 display-only · excluded from 5-field score)</span>
-        </h4>
+                  Line Items <span class="font-normal normal-case">(v1 display-only · excluded from 5-field score)</span>
+                </h4>
                 <div class="overflow-x-auto rounded-xl border border-hairline">
                   <table class="w-full text-left text-xs font-mono">
                     <thead class="bg-alabaster text-muted border-b border-hairline">
@@ -457,18 +386,10 @@
 
             <div class="mt-6 pt-4 border-t border-hairline">
               <div class="grid grid-cols-2 gap-3">
-                <button
-                  id="btn-approve"
-                  type="button"
-                  class="rounded-xl bg-forest text-white font-semibold py-3 px-4 text-sm hover:bg-forestMid transition"
-                >
+                <button id="btn-approve" type="button" class="rounded-xl bg-forest text-white font-semibold py-3 px-4 text-sm hover:bg-forestMid transition">
                   Approve
                 </button>
-                <button
-                  id="btn-save"
-                  type="button"
-                  class="rounded-xl border border-forest text-forest font-semibold py-3 px-4 text-sm hover:bg-forest/5 transition"
-                >
+                <button id="btn-save" type="button" class="rounded-xl border border-forest text-forest font-semibold py-3 px-4 text-sm hover:bg-forest/5 transition">
                   Save corrections
                 </button>
               </div>
@@ -510,14 +431,14 @@
           Unit economics &amp; break-even
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl">
-          Stress-test the monthly cost model from <code class="font-mono text-sm">roi_model.py</code> by toggling between <strong>Policy D</strong> and <strong>Policy C</strong> and adjusting volume, clerk rate, and wrong-total penalty.
+          Stress-test the monthly cost model from <code class="font-mono text-sm">roi_model.py</code> by toggling between <strong>Policy D</strong> and <strong>Policy C</strong> and adjusting volume, clerk rate, and wrong-total penalty (all defaults are assumptions until replaced with measured timings).
         </p>
 
         <div class="mt-8 rounded-3xl bg-forest text-white p-6 sm:p-9">
           <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/15">
             <div>
               <h3 class="text-2xl font-bold text-white">ROI Calculator</h3>
-              <p class="text-sm text-emerald-100/80 mt-0.5">Fixed tool cost placeholder: ₹1,000/mo · API cost: ₹1/invoice</p>
+              <p class="text-sm text-emerald-100/80 mt-0.5">Fixed tool cost (assumption): ₹1,000/mo · API cost (assumption): ₹1/invoice</p>
             </div>
             <div class="flex items-center gap-1 rounded-full bg-white/10 p-1" role="group" aria-label="Simulator policy toggle">
               <button data-sim-policy="D" class="sim-policy-btn rounded-full px-4 py-1.5 text-xs font-mono font-bold transition">Policy D</button>
@@ -536,7 +457,7 @@
 
             <div>
               <label class="flex justify-between text-sm text-emerald-50" for="sl-manual">
-                <span>Manual entry time per bill (sec)</span>
+                <span>Manual entry time per bill (sec, assumption)</span>
                 <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-manual">360s</span>
               </label>
               <input id="sl-manual" type="range" min="60" max="900" step="30" value="360" class="mt-2 w-full" />
@@ -544,7 +465,7 @@
 
             <div>
               <label class="flex justify-between text-sm text-emerald-50" for="sl-rate">
-                <span>Clerk hourly rate (₹)</span>
+                <span>Clerk hourly rate (₹, assumption)</span>
                 <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-rate">₹250</span>
               </label>
               <input id="sl-rate" type="range" min="100" max="800" step="25" value="250" class="mt-2 w-full" />
@@ -552,7 +473,7 @@
 
             <div>
               <label class="flex justify-between text-sm text-emerald-50" for="sl-penalty">
-                <span>Wrong-total penalty (₹)</span>
+                <span>Wrong-total penalty (₹, assumption)</span>
                 <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-penalty">₹2,500</span>
               </label>
               <input id="sl-penalty" type="range" min="500" max="15000" step="500" value="2500" class="mt-2 w-full" />
@@ -560,7 +481,7 @@
 
             <div class="md:col-span-2">
               <label class="flex justify-between text-sm text-emerald-50" for="sl-rev">
-                <span>Review time per flagged field (sec)</span>
+                <span>Review time per flagged field (sec, assumption)</span>
                 <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-rev">25s</span>
               </label>
               <input id="sl-rev" type="range" min="10" max="120" step="5" value="25" class="mt-2 w-full" />
@@ -587,28 +508,27 @@
           </div>
 
           <p class="mt-5 text-xs text-emerald-100/75 leading-relaxed">
-            Illustrative simulator—sliders let you stress-test assumptions until replaced with real MIDD benchmark timings. Policy D assumes 0.0% leaked wrong totals (1.67 fields/doc); Policy C assumes 0.5% illustrative leak risk on unreviewed totals (0.67 fields/doc).
+            Illustrative simulator—sliders let you stress-test assumptions until replaced with measured timings and stress-test leak rates. Policy D assumes 0.0% leaked wrong totals (1.67 fields/doc on synthetic set); Policy C assumes 0.5% illustrative leak risk (assumption) on unreviewed totals (0.67 fields/doc).
           </p>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 6: v2 ARCHITECTURE, POSTGRES SCHEMA & NORTH STAR TREE -->
+    <!-- CHAPTER 6: v2 ARCHITECTURE, POSTGRES SCHEMA & METRICS -->
     <section class="border-b border-hairline py-16 sm:py-20">
       <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
         <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 6 · v2 Architecture &amp; Metrics</p>
         <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          North Star tree &amp; relational schema
+          Metrics, proposed targets &amp; relational schema
         </h2>
 
-      
-        <!-- North Star Tree -->
+        <!-- v1 Primary vs v2 North Star -->
         <div class="mt-7 grid md:grid-cols-2 gap-4">
           <div class="rounded-2xl bg-forest text-white p-6">
             <div class="font-mono text-xs uppercase tracking-wider text-amberGuard font-bold">v1 Primary Metric (Launch)</div>
             <h3 class="mt-1 text-2xl font-extrabold">Field Workload Reduction</h3>
             <p class="mt-1.5 text-sm text-emerald-50/90">
-              Currently <strong>66.6%</strong> (1.67 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally locks doc-level STR at 0%.
+              Currently <strong>66.6%</strong> on the synthetic set (1.67 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally locks doc-level STR at 0%.
             </p>
           </div>
           <div class="rounded-2xl bg-sage text-white p-6">
@@ -620,24 +540,25 @@
           </div>
         </div>
 
-        <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <p class="mt-6 font-mono text-xs uppercase tracking-wider text-muted font-bold">Proposed Production Targets</p>
+        <div class="mt-2.5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Guardrail 1</div>
+            <div class="font-mono text-xs font-bold text-sage">Proposed Target 1</div>
             <div class="mt-1 font-display font-bold text-lg text-forest">0.0%</div>
             <p class="text-xs text-muted mt-0.5">Wrong-Total Leak Rate</p>
           </div>
           <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Guardrail 2</div>
+            <div class="font-mono text-xs font-bold text-sage">Proposed Target 2</div>
             <div class="mt-1 font-display font-bold text-lg text-forest">&lt; 2.0%</div>
             <p class="text-xs text-muted mt-0.5">Hallucination Rate</p>
           </div>
           <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Guardrail 3</div>
+            <div class="font-mono text-xs font-bold text-sage">Proposed Target 3</div>
             <div class="mt-1 font-display font-bold text-lg text-forest">&ge; 98.0%</div>
             <p class="text-xs text-muted mt-0.5">High-Confidence Precision</p>
           </div>
           <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Guardrail 4</div>
+            <div class="font-mono text-xs font-bold text-sage">Proposed Target 4</div>
             <div class="mt-1 font-display font-bold text-lg text-forest">&ge; 99.5%</div>
             <p class="text-xs text-muted mt-0.5">Batch Completion Rate</p>
           </div>
@@ -645,11 +566,11 @@
 
         <!-- v2 PostgreSQL Schema Summary -->
         <div class="mt-8 rounded-2xl bg-white border border-hairline p-6">
-          <h3 class="text-xl font-bold text-forest">v2 PostgreSQL Schema (Production Rollout)</h3>
+          <h3 class="text-xl font-bold text-forest">v2 PostgreSQL Schema (Production Spec)</h3>
           <p class="mt-2 text-sm text-muted">
-            <strong class="text-ink">11 Core Tables:</strong>
+            <strong class="text-ink">Core Tables:</strong>
             <span class="font-mono text-xs leading-relaxed">
-              users, roles, vendors, routing_policies, invoices, extraction_runs, extracted_fields, human_reviews, review_field_edits, exception_types, cost_centers
+              users, roles, vendors, routing_policies, invoices, invoice_line_items, extraction_runs, extracted_fields, human_reviews, review_field_edits, exception_types, cost_centers
             </span>
           </p>
 
@@ -657,7 +578,7 @@
             <div class="rounded-xl bg-alabaster border border-hairline p-4">
               <div class="font-mono text-xs font-bold text-forest">invoice_exception_flags</div>
               <div class="text-[11px] font-mono text-sage mt-0.5">M:N · invoices ↔ exception_types</div>
-              <p class="mt-2 text-xs text-muted">Supports multiple simultaneous flags (e.g., <code class="font-mono">MANDATORY_TOTAL_CHECK</code> + <code class="font-mono">MISSING_DATE</code>) per invoice.</p>
+              <p class="mt-2 text-xs text-muted">Supports multiple simultaneous flags (e.g., <code class="font-mono">MANDATORY_TOTAL_CHECK</code> + <code class="font-mono">DUPLICATE_INVOICE</code>) per bill.</p>
             </div>
             <div class="rounded-xl bg-alabaster border border-hairline p-4">
               <div class="font-mono text-xs font-bold text-forest">invoice_cost_center_allocations</div>
@@ -672,6 +593,17 @@
           </div>
         </div>
 
+        <!-- What I Didn't Test -->
+        <div class="mt-6 rounded-2xl bg-white border border-hairline p-6">
+          <h3 class="text-xl font-bold text-forest">What I Didn't Test (Known Limits)</h3>
+          <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc pl-5">
+            <li><strong>No large corpus of real scans yet:</strong> Current results are from 12 synthetic invoices; degraded-scan stress testing and redacted real bills are next.</li>
+            <li><strong>No line-item accuracy scoring:</strong> Line items (<code class="font-mono text-xs">SN / Item / Qty / Price / Amt</code>) are displayed for visual context in v1 and excluded from the 5-field score.</li>
+            <li><strong>Single-industry assumptions:</strong> ROI sliders use illustrative Indian SMB assumptions until replaced by measured clerk timings.</li>
+            <li><strong>No load or abuse testing:</strong> Endpoint protection is scoped for a portfolio demo (4 MB cap, magic-byte MIME check, lightweight IP limit, and API spend cap).</li>
+          </ul>
+        </div>
+
         <!-- High-Contrast Amber Recommendation Card -->
         <div class="mt-8 rounded-3xl bg-amberGuard text-forest p-7 sm:p-10">
           <p class="font-mono text-xs uppercase tracking-widest font-bold">The Recommendation</p>
@@ -679,7 +611,7 @@
             Launch Policy D first, fix absent-field flagging second, graduate low-value bills to Policy C third.
           </h3>
           <p class="mt-3 text-sm sm:text-base font-medium max-w-3xl text-forest/90">
-            Keep human eyes on every <code class="font-mono bg-white/40 px-1 rounded">total_amount</code> while collecting real review timings and running 30–50 messy MIDD Indian GST scans. Once <code class="font-mono bg-white/40 px-1 rounded">presence_status</code> and arithmetic checks pass, graduate invoices under ₹5,000 to Policy C.
+            Keep human eyes on every <code class="font-mono bg-white/40 px-1 rounded">total_amount</code> while collecting real review timings and running degraded-scan and real-bill stress tests. Once <code class="font-mono bg-white/40 px-1 rounded">presence_status</code>, duplicate detection, and arithmetic checks pass, graduate invoices under ₹5,000 to Policy C.
           </p>
         </div>
       </div>
@@ -696,20 +628,10 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm font-semibold">
-        <a
-          href="https://github.com/shishir-sing/invoice-extractor"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="rounded-full bg-forest text-white px-5 py-2.5 hover:bg-forestMid transition"
-        >
+        <a href="https://github.com/shishir-sing/invoice-extractor" target="_blank" rel="noopener noreferrer" class="rounded-full bg-forest text-white px-5 py-2.5 hover:bg-forestMid transition">
           GitHub Repository
         </a>
-        <a
-          href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="rounded-full border border-hairline text-forest px-5 py-2.5 hover:bg-alabaster transition"
-        >
+        <a href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit" target="_blank" rel="noopener noreferrer" class="rounded-full border border-hairline text-forest px-5 py-2.5 hover:bg-alabaster transition">
           Google Doc PRD
         </a>
       </div>
@@ -725,7 +647,6 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
 
-      // 1. Pinned Scroll Progress Bar
       const prog = document.getElementById("scroll-progress");
       window.addEventListener("scroll", () => {
         const h = document.documentElement.scrollHeight - window.innerHeight;
@@ -733,13 +654,12 @@
         prog.style.width = pct + "%";
       });
 
-      // 2. Smoke Test Horizontal Bar Charts
       const smokeMetrics = [
-        { label: "Overall Field Accuracy (60/60)", pct: 100, val: "100.0%", color: "bg-sage" },
-        { label: "High-Confidence Precision (52/52)", pct: 100, val: "100.0%", color: "bg-forest" },
-        { label: "Auto-Pass Baseline (7/12 clean docs)", pct: 58.3, val: "58.3%", color: "bg-amberGuard" },
-        { label: "False-Flagged Clean Docs (5/12 absent/cropped)", pct: 41.7, val: "41.7%", color: "bg-[#B83227]" },
-        { label: "Hallucination Rate (0/5 blank fields)", pct: 0, val: "0.0%", color: "bg-sage" }
+        { label: "Overall Field Accuracy (60/60, synthetic)", pct: 100, val: "60/60", color: "bg-sage" },
+        { label: "High-Confidence Precision (52/52, synthetic)", pct: 100, val: "52/52", color: "bg-forest" },
+        { label: "Auto-Pass Baseline (7/12 synthetic docs)", pct: 58.3, val: "58.3%", color: "bg-amberGuard" },
+        { label: "False-Flagged Clean Docs (5/12 deliberately blank)", pct: 41.7, val: "41.7%", color: "bg-[#B83227]" },
+        { label: "Hallucinations on Blank Fields (0/5, synthetic)", pct: 0, val: "0/5", color: "bg-sage" }
       ];
       document.getElementById("smoke-bars").innerHTML = smokeMetrics
         .map(
@@ -752,18 +672,16 @@
             <div class="h-3.5 rounded-full bg-alabaster overflow-hidden border border-hairline">
               <div class="bar-fill h-full rounded-full ${m.color}" style="width:${m.pct}%"></div>
             </div>
-          </div>
-        `
+          </div>`
         )
         .join("");
 
-      // 3. Playable Demo & Live Upload State
       const SAMPLE_INVOICES = [
         {
           id: "inv01.pdf",
           label: "inv01.pdf — Clean GST Bill",
           model: "gemini-3.8-flash",
-          typeLabel: "Tax Invoice · PDF",
+          typeLabel: "Tax Invoice · Synthetic PDF",
           previewLines: [
             ["Vendor", "Sharma Electricals Pvt Ltd"],
             ["GSTIN", "07AABCS1234F1Z5"],
@@ -780,15 +698,13 @@
             invoice_date: { value: "2026-03-05", confidence: "high" },
             total_amount: { value: "8850.00", confidence: "high" }
           },
-          line_items: [
-            { sn: "1", item: "MCB 32A SPN Breaker", qty: "10", price: "750.00", amt: "7500.00" }
-          ]
+          line_items: [{ sn: "1", item: "MCB 32A SPN Breaker", qty: "10", price: "750.00", amt: "7500.00" }]
         },
         {
           id: "inv07.jpg",
           label: "inv07.jpg — Cash Memo (No GSTIN)",
           model: "gemini-3.8-flash",
-          typeLabel: "Non-GST Cash Memo · JPG",
+          typeLabel: "Non-GST Cash Memo · Synthetic JPG",
           previewLines: [
             ["Vendor", "Metro Packaging Stores"],
             ["GSTIN", "— (not printed)"],
@@ -803,15 +719,13 @@
             invoice_date: { value: "2026-04-14", confidence: "high" },
             total_amount: { value: "1420.00", confidence: "high" }
           },
-          line_items: [
-            { sn: "1", item: "Corrugated Mailer Boxes", qty: "40", price: "35.50", amt: "1420.00" }
-          ]
+          line_items: [{ sn: "1", item: "Corrugated Mailer Boxes", qty: "40", price: "35.50", amt: "1420.00" }]
         },
         {
           id: "inv12.jpg",
           label: "inv12.jpg — Cropped Header",
           model: "gemini-3.5-flash-lite (fallback)",
-          typeLabel: "Cropped Photo · JPG",
+          typeLabel: "Cropped Photo · Synthetic JPG",
           previewLines: [
             ["Header", "[cropped at top edge]"],
             ["GSTIN", "29AAACR5055K1Z5"],
@@ -826,9 +740,7 @@
             invoice_date: { value: "2026-02-28", confidence: "high" },
             total_amount: { value: "12600.00", confidence: "medium" }
           },
-          line_items: [
-            { sn: "1", item: "Linehaul Freight Charge", qty: "1", price: "12600.00", amt: "12600.00" }
-          ]
+          line_items: [{ sn: "1", item: "Linehaul Freight Charge", qty: "1", price: "12600.00", amt: "12600.00" }]
         }
       ];
 
@@ -863,16 +775,9 @@
         el.innerHTML = SAMPLE_INVOICES.map((inv) => {
           const on = currentDoc.id === inv.id;
           return `
-            <button
-              type="button"
-              data-sample-id="${inv.id}"
-              class="sample-btn rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
-                on ? "bg-forest text-white border-forest" : "bg-white text-ink border-hairline hover:border-forest/40"
-              }"
-            >
-              ${inv.label}
-            </button>
-          `;
+            <button type="button" data-sample-id="${inv.id}" class="sample-btn rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+              on ? "bg-forest text-white border-forest" : "bg-white text-ink border-hairline hover:border-forest/40"
+            }">${inv.label}</button>`;
         }).join("");
         el.querySelectorAll(".sample-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -898,32 +803,16 @@
 
         const preview = document.getElementById("doc-preview-container");
         if (uploadedPreviewUrl) {
-          if (currentDoc.isPdf) {
-            preview.innerHTML = `
-              <div class="rounded-xl bg-white border border-hairline p-6 text-center text-sm text-muted">
-                <div class="font-mono font-bold text-forest mb-1">${esc(currentDoc.id)}</div>
-                <div>PDF uploaded successfully. Extracted fields appear on the right.</div>
-              </div>
-            `;
-          } else {
-            preview.innerHTML = `<img src="${uploadedPreviewUrl}" alt="Uploaded invoice preview" class="w-full h-auto max-h-[360px] object-contain rounded-xl border border-hairline bg-white" />`;
-          }
+          preview.innerHTML = currentDoc.isPdf
+            ? `<div class="rounded-xl bg-white border border-hairline p-6 text-center text-sm text-muted"><div class="font-mono font-bold text-forest mb-1">${esc(currentDoc.id)}</div><div>PDF uploaded successfully. Extracted fields appear on the right.</div></div>`
+            : `<img src="${uploadedPreviewUrl}" alt="Uploaded invoice preview" class="w-full h-auto max-h-[360px] object-contain rounded-xl border border-hairline bg-white" />`;
         } else {
-          preview.innerHTML = `
-            <div class="space-y-2.5 text-sm">
-              ${currentDoc.previewLines
-                .map(([k, v]) => {
-                  const isTotal = k === "TOTAL";
-                  return `
-                    <div class="flex justify-between gap-4 ${isTotal ? "pt-3 border-t border-hairline font-bold text-base text-forest" : ""}">
-                      <span class="font-mono text-xs text-muted uppercase">${esc(k)}</span>
-                      <span class="${isTotal ? "font-mono" : ""}">${esc(v)}</span>
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
-          `;
+          preview.innerHTML = `<div class="space-y-2.5 text-sm">${currentDoc.previewLines
+            .map(([k, v]) => {
+              const isTotal = k === "TOTAL";
+              return `<div class="flex justify-between gap-4 ${isTotal ? "pt-3 border-t border-hairline font-bold text-base text-forest" : ""}"><span class="font-mono text-xs text-muted uppercase">${esc(k)}</span><span class="${isTotal ? "font-mono" : ""}">${esc(v)}</span></div>`;
+            })
+            .join("")}</div>`;
         }
 
         let flaggedCount = 0;
@@ -944,15 +833,8 @@
                 <label for="inp-${field}" class="font-mono text-xs font-bold text-forest">${field}</label>
                 <span class="text-[11px] font-mono ${flagged ? "text-[#8A6200] font-bold" : "text-muted"}">${badge}</span>
               </div>
-              <input
-                id="inp-${field}"
-                type="text"
-                value="${val.replace(/"/g, "&quot;")}"
-                placeholder="${field === "gstin" ? "Blank if non-GST / absent" : ""}"
-                class="w-full rounded-lg bg-white border border-hairline px-3 py-1.5 text-sm font-mono text-ink focus:outline-none focus:ring-2 focus:ring-amberGuard"
-              />
-            </div>
-          `;
+              <input id="inp-${field}" type="text" value="${val.replace(/"/g, "&quot;")}" placeholder="${field === "gstin" ? "Blank if non-GST / absent" : ""}" class="w-full rounded-lg bg-white border border-hairline px-3 py-1.5 text-sm font-mono text-ink focus:outline-none focus:ring-2 focus:ring-amberGuard" />
+            </div>`;
         }).join("");
 
         document.getElementById("flagged-counter").textContent = `${flaggedCount}/5 flagged`;
@@ -968,8 +850,7 @@
                     <td class="py-2 px-2.5 text-right tabular-nums">${esc(row.qty)}</td>
                     <td class="py-2 px-2.5 text-right tabular-nums">${esc(row.price)}</td>
                     <td class="py-2 px-2.5 text-right tabular-nums font-semibold">${esc(row.amt)}</td>
-                  </tr>
-                `
+                  </tr>`
               )
               .join("")
           : `<tr><td colspan="5" class="py-3 px-2.5 text-muted text-center">No line items extracted.</td></tr>`;
@@ -991,8 +872,7 @@
               <td class="py-2 pr-3">${esc(r.time_spent_sec)}s</td>
               <td class="py-2 pr-3">${esc(r.fields_edited)}</td>
               <td class="py-2 text-sage font-semibold">${esc(r.status)}</td>
-            </tr>
-          `
+            </tr>`
           )
           .join("");
       }
@@ -1018,8 +898,7 @@
           status: action === "approve" ? "approved" : "saved"
         });
         startPerf = performance.now();
-        document.getElementById("review-feedback").textContent =
-          `Logged ${action} on ${currentDoc.id} (${sec}s, ${edited} field edit(s)).`;
+        document.getElementById("review-feedback").textContent = `Logged ${action} on ${currentDoc.id} (${sec}s, ${edited} field edit(s)).`;
         renderLog();
       }
 
@@ -1029,7 +908,6 @@
           renderWorkspace();
         });
       });
-
       document.getElementById("btn-approve").addEventListener("click", () => logAction("approve"));
       document.getElementById("btn-save").addEventListener("click", () => logAction("save_corrections"));
       document.getElementById("btn-clear-log").addEventListener("click", () => {
@@ -1042,7 +920,6 @@
         if (el) el.textContent = ((performance.now() - startPerf) / 1000).toFixed(1) + "s";
       }, 200);
 
-      // Live Upload Handler -> POST /api/extract
       const statusBox = document.getElementById("upload-status");
       function showStatus(msg, tone) {
         statusBox.classList.remove("hidden", "bg-amberSoft", "border-amberGuard", "text-[#8A6200]", "bg-sageSoft", "border-sage/30", "text-forest");
@@ -1068,10 +945,11 @@
 
         try {
           const res = await fetch("/api/extract", { method: "POST", body: formData });
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+            showStatus(data.error || `Extraction failed (HTTP ${res.status}).`, "warn");
+            return;
           }
-          const data = await res.json();
           uploadedPreviewUrl = URL.createObjectURL(file);
           currentDoc = {
             id: file.name,
@@ -1086,14 +964,10 @@
           showStatus(`Extracted ${file.name} live via ${currentDoc.model} in ${data.latency_sec || "—"}s.`, "ok");
           renderWorkspace();
         } catch (err) {
-          showStatus(
-            "Live backend (/api/extract) not connected in static preview — deploy to Vercel with GEMINI_API_KEY to enable live uploads",
-            "warn"
-          );
+          showStatus("Network error reaching /api/extract. If running as a static local file, deploy to Vercel with GEMINI_API_KEY.", "warn");
         }
       });
 
-      // 4. Unit Economics Simulator
       let simPolicy = "D";
       const slVol = document.getElementById("sl-vol");
       const slManual = document.getElementById("sl-manual");
@@ -1141,8 +1015,7 @@
 
         document.getElementById("kpi-manual").textContent = "₹" + Math.round(manualMonthly).toLocaleString("en-IN");
         document.getElementById("kpi-ai").textContent = "₹" + Math.round(aiMonthly).toLocaleString("en-IN");
-        document.getElementById("kpi-savings").textContent =
-          (savings >= 0 ? "₹" : "-₹") + Math.abs(Math.round(savings)).toLocaleString("en-IN");
+        document.getElementById("kpi-savings").textContent = (savings >= 0 ? "₹" : "-₹") + Math.abs(Math.round(savings)).toLocaleString("en-IN");
         document.getElementById("kpi-breakeven").textContent = breakEven ? `${breakEven} docs/mo` : "N/A";
       }
 
@@ -1152,7 +1025,6 @@
           updateSim();
         });
       });
-
       [slVol, slManual, slRate, slPenalty, slRev].forEach((s) => s.addEventListener("input", updateSim));
 
       renderWorkspace();
