@@ -40,3 +40,73 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_GET(self):
+        self._send_json(200, {"status": "ok", "message": "BillFlow AI /api/extract is live"})
+
+    def _read_uploaded_file(self):
+        content_length = int(self.headers.get("Content-Length", 0))
+        raw_body = self.rfile.read(content_length)
+        content_type = self.headers.get("Content-Type", "")
+
+        if "multipart/form-data" in content_type:
+            header_bytes = f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode("utf-8")
+            msg = BytesParser(policy=default).parsebytes(header_bytes + raw_body)
+            for part in msg.iter_parts():
+                if part.get_filename():
+                    file_bytes = part.get_payload(decode=True)
+                    mime_type = part.get_content_type() or "application/pdf"
+                    return file_bytes, mime_type
+            raise ValueError("No file found in multipart/form-data upload.")
+
+        body = json.loads(raw_body.decode("utf-8"))
+        file_b64 = body.get("file_base64") or body.get("image") or ""
+        if "," in file_b64:
+            file_b64 = file_b64.split(",", 1)[1]
+        file_bytes = base64.b64decode(file_b64)
+        mime_type = body.get("mime_type", "image/jpeg")
+        return file_bytes, mime_type
+
+    def do_POST(self):
+        try:
+            file_bytes, mime_type = self._read_uploaded_file()
+
+            api_key = os.environ.get("GEMINI_API_KEY")
+            if not api_key:
+                raise RuntimeError("GEMINI_API_KEY is not set in Vercel Environment Variables.")
+
+            client = genai.Client(api_key=api_key)
+            part = types.Part.from_bytes(data=file_bytes, mime_type=mime_type)
+
+            last_err = None
+            for model in MODELS:
+                try:
+                    resp = client.models.generate_content(
+                        model=model,
+                        contents=[part, PROMPT],
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json",
+                            response_schema=InvoiceExtraction,
+                        ),
+                    )
+                    result = json.loads(resp.text)
+                    result["model_used"] = model
+                    result["status"] = "ok"
+                    self._send_json(200, result)
+                    return
+                except Exception as e:
+                    last_err = str(e)
+                    continue
+
+            self._send_json(503, {"status": "error", "error": f"All models failed: {last_err}"})
+        except Exception as e:
+            self._send_json(500, {"status": "error", "error": str(e)})
+
+    def _send_json(self, code, data):
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode("utf-8"))
