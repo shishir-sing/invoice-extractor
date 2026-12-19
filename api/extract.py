@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler
 import base64
 import json
 import os
+import time
 from typing import Optional, Literal
 from pydantic import BaseModel
 from google import genai
@@ -23,7 +24,7 @@ class InvoiceExtraction(BaseModel):
     total_amount: ExtractedField
 
 
-MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
 
 PROMPT = """Extract these 5 fields from the invoice image/PDF:
 - vendor_name: Supplier legal/store name
@@ -71,6 +72,7 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
+            t0 = time.perf_counter()
             file_bytes, mime_type = self._read_uploaded_file()
 
             api_key = os.environ.get("GEMINI_API_KEY")
@@ -91,10 +93,16 @@ class handler(BaseHTTPRequestHandler):
                             response_schema=InvoiceExtraction,
                         ),
                     )
-                    result = json.loads(resp.text)
-                    result["model_used"] = model
-                    result["status"] = "ok"
-                    self._send_json(200, result)
+                    extracted_fields = json.loads(resp.text)
+                    self._send_json(
+                        200,
+                        {
+                            "status": "ok",
+                            "model_used": model,
+                            "latency_sec": round(time.perf_counter() - t0, 1),
+                            "fields": extracted_fields,
+                        },
+                    )
                     return
                 except Exception as e:
                     last_err = str(e)
