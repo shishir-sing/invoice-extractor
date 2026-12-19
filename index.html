@@ -149,8 +149,8 @@
 
       <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">100%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Smoke-test accuracy (60/60 fields)</div>
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">1.67/5</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Avg fields verified per bill (Policy D)</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
           <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">0.0%</div>
@@ -341,8 +341,8 @@
             </tbody>
           </table>
         </div>
-        <p class="mt-3 text-xs text-muted font-mono">
-          ★ Recommended v1 Launch Default — guarantees human eyes on every grand total while cutting 2/3 of field verification work.
+       <p class="mt-3 text-xs text-muted font-mono">
+          ★ Recommended v1 Launch Default — justified by asymmetric error cost (~₹1.74 for 25s of clerk review vs. ₹2,500+ wrong-total penalty). Note: n=12 smoke test validates pipeline mechanics; production thresholds will be calibrated on 30–50 messy MIDD scans.
         </p>
       </div>
     </section>
@@ -420,7 +420,9 @@
               <div id="fields-form" class="mt-4 space-y-3"></div>
 
               <div class="mt-5 pt-4 border-t border-hairline">
-                <h4 class="font-mono text-xs uppercase tracking-wider text-muted font-bold mb-2">Line Items</h4>
+                <h4 class="font-mono text-xs uppercase tracking-wider text-muted font-bold mb-2">
+          Line Items <span class="font-normal normal-case">(v1 display-only · excluded from 5-field score)</span>
+        </h4>
                 <div class="overflow-x-auto rounded-xl border border-hairline">
                   <table class="w-full text-left text-xs font-mono">
                     <thead class="bg-alabaster text-muted border-b border-hairline">
@@ -584,13 +586,23 @@
           North Star tree &amp; relational schema
         </h2>
 
+      
         <!-- North Star Tree -->
-        <div class="mt-7 rounded-2xl bg-sage text-white p-6">
-          <div class="font-mono text-xs uppercase tracking-wider text-emerald-100 font-bold">North Star Metric</div>
-          <h3 class="mt-1 text-2xl sm:text-3xl font-extrabold">Straight-Through Rate (STR)</h3>
-          <p class="mt-1.5 text-sm text-emerald-50/95">
-            Percentage of invoices requiring zero human field edits or manual review—maximized only after the four guardrails below hold.
-          </p>
+        <div class="mt-7 grid md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-forest text-white p-6">
+            <div class="font-mono text-xs uppercase tracking-wider text-amberGuard font-bold">v1 Primary Metric (Launch)</div>
+            <h3 class="mt-1 text-2xl font-extrabold">Field Workload Reduction</h3>
+            <p class="mt-1.5 text-sm text-emerald-50/90">
+              Currently <strong>66.6%</strong> (1.67 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally locks doc-level STR at 0%.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-sage text-white p-6">
+            <div class="font-mono text-xs uppercase tracking-wider text-emerald-100 font-bold">v2 North Star Metric</div>
+            <h3 class="mt-1 text-2xl font-extrabold">Document-Level STR</h3>
+            <p class="mt-1.5 text-sm text-emerald-50/95">
+              % of invoices requiring zero human review—unlocked in v2 for bills &lt;₹5,000 once deterministic math &amp; duplicate checks pass.
+            </p>
+          </div>
         </div>
 
         <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
