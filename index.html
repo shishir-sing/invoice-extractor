@@ -7,7 +7,7 @@
   <title>BillFlow AI · AI Product Prototype and Design Study</title>
   <meta
     name="description"
-    content="An interactive AI Product Prototype and Design Study for BillFlow AI by Shishir Singh: GST invoice extraction, confidence routing trade-offs, a playable human-review queue with live upload, and assumption-driven ROI modeling for Indian SMBs."
+    content="An interactive AI Product Prototype and Design Study for BillFlow AI by Shishir Singh: GST invoice extraction, stress-tested confidence routing trade-offs (n=36), a playable human-review queue with live upload, and ROI modeling for Indian SMBs."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -102,21 +102,21 @@
       </h1>
 
       <p class="mt-6 text-lg sm:text-xl text-emerald-50/90 max-w-2xl leading-relaxed">
-        BillFlow AI is a working prototype for Indian SMB accounts payable teams—using a Gemini fallback pipeline and a human-in-the-loop review queue designed to cut manual typing while keeping human eyes on every grand total.
+        BillFlow AI is a working prototype for Indian SMB accounts payable teams—using a Gemini fallback pipeline and a human-in-the-loop review queue stress-tested across 36 degraded synthetic invoices to cut manual typing while blocking wrong-total leaks.
       </p>
 
       <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">66.6%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Fewer fields to check (synthetic set, Policy D)</div>
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">60.0%</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Fewer fields to check (n=36 stress-tested synthetic, Policy D)</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">48/mo</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Break-even invoices (assumption-driven)</div>
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">0/36</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Wrong-total leaks in Policy D (vs. 2/36 in Policy C)</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">4</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Routing policies compared (A–D)</div>
+          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">98.3%</div>
+          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Mild &amp; medium scan accuracy (26.7% on heavy)</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
           <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">1</div>
@@ -207,26 +207,69 @@
       </div>
     </section>
 
-    <!-- CHAPTER 2: THE PIPELINE & SMOKE TEST FINDINGS -->
+    <!-- CHAPTER 2: THE PIPELINE, SMOKE TEST & STRESS TEST -->
     <section class="border-b border-hairline py-16 sm:py-20">
       <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 2 · The Pipeline &amp; Synthetic Smoke Test</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 2 · Smoke Test &amp; Degraded-Scan Stress Test</p>
         <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          A clean synthetic smoke test still exposed a workflow bug
+          98.3% on mild/medium scans, cliff-edge failure on heavy scans
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) plus line-item rows with automatic model fallback on HTTP 429/503 errors. <strong>Tested on 12 computer-generated (synthetic) invoices, 5 with a field deliberately missing. This validates the pipeline mechanics, not real-world accuracy.</strong>
+          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) plus line-item rows with automatic model fallback on HTTP 429/503 errors. After validating pipeline mechanics on 12 clean synthetic invoices (5 with a field deliberately missing), we degraded all 12 bills at 3 severity levels (<strong>n=36 stress-tested synthetic</strong>) using <code class="font-mono text-sm">degrade.py</code> and <code class="font-mono text-sm">run_stress.py</code>.
         </p>
 
-        <div class="mt-8 rounded-2xl bg-white border border-hairline p-6 sm:p-7 space-y-5" id="smoke-bars"></div>
+        <!-- Stress Test Severity Breakdown -->
+        <div class="mt-8 overflow-x-auto rounded-2xl border border-hairline bg-white">
+          <table class="w-full min-w-[540px] text-left text-sm">
+            <thead class="bg-forest text-white font-mono text-xs uppercase">
+              <tr>
+                <th class="py-3.5 px-4">Degradation Level (Stress-Tested Synthetic)</th>
+                <th class="py-3.5 px-4 text-center">Docs</th>
+                <th class="py-3.5 px-4 text-center">Correct Fields</th>
+                <th class="py-3.5 px-4 text-center">Field Accuracy</th>
+                <th class="py-3.5 px-4 text-center">Wrong Totals</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline tabular-nums font-mono text-[13px]">
+              <tr>
+                <td class="py-3.5 px-4 font-sans font-bold text-forest">Mild (light blur / skew)</td>
+                <td class="py-3.5 px-4 text-center">12</td>
+                <td class="py-3.5 px-4 text-center">59/60</td>
+                <td class="py-3.5 px-4 text-center cell-green">98.3%</td>
+                <td class="py-3.5 px-4 text-center cell-green">0</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-sans font-bold text-forest">Medium (phone photo noise)</td>
+                <td class="py-3.5 px-4 text-center">12</td>
+                <td class="py-3.5 px-4 text-center">59/60</td>
+                <td class="py-3.5 px-4 text-center cell-green">98.3%</td>
+                <td class="py-3.5 px-4 text-center cell-green">0</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-sans font-bold text-forest">Heavy (severe blur / compression)</td>
+                <td class="py-3.5 px-4 text-center">12</td>
+                <td class="py-3.5 px-4 text-center">16/60</td>
+                <td class="py-3.5 px-4 text-center cell-red">26.7%</td>
+                <td class="py-3.5 px-4 text-center cell-red">6</td>
+              </tr>
+              <tr class="bg-alabaster font-bold">
+                <td class="py-3.5 px-4 font-sans text-forest">All Stress-Tested Synthetic</td>
+                <td class="py-3.5 px-4 text-center">36</td>
+                <td class="py-3.5 px-4 text-center">134/180</td>
+                <td class="py-3.5 px-4 text-center cell-amber">74.4%</td>
+                <td class="py-3.5 px-4 text-center cell-red">6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="mt-6 rounded-2xl bg-amberSoft border-l-[6px] border-amberGuard p-6">
-          <div class="font-mono text-xs uppercase tracking-wider font-bold text-[#8A6200]">The Real v1 Product Finding</div>
+          <div class="font-mono text-xs uppercase tracking-wider font-bold text-[#8A6200]">The v1 Design Bug Found on Clean Docs</div>
           <h3 class="mt-1 text-xl sm:text-2xl font-bold text-forest">
             Conflating absent fields with low confidence flagged 41.7% (5/12) of perfectly extracted synthetic invoices for review.
           </h3>
           <p class="mt-2 text-sm sm:text-base text-ink/90 leading-relaxed">
-            The 41.7% rate reflects this test set's design (5 of 12 documents had a field removed on purpose), not a real-world frequency. When a cash memo legitimately had no GSTIN or a cropped photo had no visible vendor name, the model correctly returned <code class="font-mono bg-white/80 px-1 rounded">null</code>—but marked confidence as <code class="font-mono bg-white/80 px-1 rounded">low</code>. <strong>v2 Fix:</strong> Add a separate <code class="font-mono bg-white/80 px-1 rounded">presence_status</code> field (<code class="font-mono">present</code> / <code class="font-mono">absent</code> / <code class="font-mono">unreadable</code>) decoupled from <code class="font-mono">confidence</code> (<code class="font-mono">high</code> / <code class="font-mono">medium</code> / <code class="font-mono">low</code>).
+            The 41.7% rate reflects the clean test set's design (5 of 12 documents had a field removed on purpose), not a real-world frequency. When a cash memo legitimately had no GSTIN or a cropped photo had no visible vendor name, the model correctly returned <code class="font-mono bg-white/80 px-1 rounded">null</code>—but marked confidence as <code class="font-mono bg-white/80 px-1 rounded">low</code>. <strong>v2 Fix:</strong> Add a separate <code class="font-mono bg-white/80 px-1 rounded">presence_status</code> field (<code class="font-mono">present</code> / <code class="font-mono">absent</code> / <code class="font-mono">unreadable</code>) decoupled from <code class="font-mono">confidence</code> (<code class="font-mono">high</code> / <code class="font-mono">medium</code> / <code class="font-mono">low</code>).
           </p>
         </div>
       </div>
@@ -235,24 +278,25 @@
     <!-- CHAPTER 3: ROUTING POLICY SCORECARD -->
     <section class="border-b border-hairline py-16 sm:py-20">
       <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 3 · Routing Policy Scorecard</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 3 · Stress-Tested Policy Scorecard (n=36)</p>
         <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          Four policies, one safe launch default
+          Four policies, one empirically safe launch default
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          From <code class="font-mono text-sm">threshold_analysis.py</code> on the 12-document synthetic set: every routing rule trades clerk workload against silent error risk. Because checking one field takes ~25s (~₹1.74 at ₹250/hr, assumption) while a leaked wrong total can cost ₹2,500+ (assumption), v1 defaults to <strong>Policy D</strong>.
+          From <code class="font-mono text-sm">run_stress.py</code> across all <strong>36 stress-tested synthetic invoices</strong>: under heavy degradation, model confidence alone leaks wrong totals. Because checking one field takes ~25s (~₹1.74 at ₹250/hr, assumption) while a leaked wrong total can cost ₹2,500+ (assumption), <strong>Policy D</strong> is the only automated policy with zero wrong-total leaks.
         </p>
 
         <div class="mt-7 overflow-x-auto rounded-2xl border border-hairline bg-white">
-          <table class="w-full min-w-[660px] text-left text-sm">
+          <table class="w-full min-w-[700px] text-left text-sm">
             <thead class="bg-forest text-white font-mono text-xs uppercase">
               <tr>
                 <th class="py-3.5 px-4">Policy</th>
                 <th class="py-3.5 px-4">Flagging Rule</th>
                 <th class="py-3.5 px-4 text-center">Doc-Level STR</th>
-                <th class="py-3.5 px-4 text-center">Error Leak</th>
+                <th class="py-3.5 px-4 text-center">Field Leaks</th>
+                <th class="py-3.5 px-4 text-center">Wrong-Total Leaks</th>
                 <th class="py-3.5 px-4 text-center">Avg Fields/Doc</th>
-                <th class="py-3.5 px-4 text-center">Field Workload Cut</th>
+                <th class="py-3.5 px-4 text-center">Workload Cut</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-hairline tabular-nums font-mono text-[13px]">
@@ -260,39 +304,43 @@
                 <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy A</td>
                 <td class="py-3.5 px-4 font-sans text-muted">Review all 5 fields</td>
                 <td class="py-3.5 px-4 text-center cell-red">0.0%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0</td>
+                <td class="py-3.5 px-4 text-center cell-green">0/180</td>
+                <td class="py-3.5 px-4 text-center cell-green">0/36</td>
                 <td class="py-3.5 px-4 text-center">5.00</td>
                 <td class="py-3.5 px-4 text-center cell-red">0.0%</td>
               </tr>
               <tr>
                 <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy B</td>
                 <td class="py-3.5 px-4 font-sans text-muted">Low confidence only</td>
-                <td class="py-3.5 px-4 text-center cell-green">58.3%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0</td>
-                <td class="py-3.5 px-4 text-center">0.42</td>
-                <td class="py-3.5 px-4 text-center cell-green">91.6%</td>
+                <td class="py-3.5 px-4 text-center cell-green">66.7%</td>
+                <td class="py-3.5 px-4 text-center cell-red">24/180</td>
+                <td class="py-3.5 px-4 text-center cell-red">3/36 (8.3%)</td>
+                <td class="py-3.5 px-4 text-center">0.83</td>
+                <td class="py-3.5 px-4 text-center cell-green">83.3%</td>
               </tr>
               <tr>
                 <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy C</td>
                 <td class="py-3.5 px-4 font-sans text-muted">Low + Medium confidence</td>
-                <td class="py-3.5 px-4 text-center cell-green">50.0%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0</td>
-                <td class="py-3.5 px-4 text-center">0.67</td>
-                <td class="py-3.5 px-4 text-center cell-green">86.6%</td>
+                <td class="py-3.5 px-4 text-center cell-green">55.6%</td>
+                <td class="py-3.5 px-4 text-center cell-amber">13/180</td>
+                <td class="py-3.5 px-4 text-center cell-red">2/36 (5.6%)</td>
+                <td class="py-3.5 px-4 text-center">1.14</td>
+                <td class="py-3.5 px-4 text-center cell-green">77.2%</td>
               </tr>
               <tr class="bg-amberSoft/40">
                 <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy D ★</td>
                 <td class="py-3.5 px-4 font-sans text-ink font-medium">Low + Med + mandatory total_amount</td>
                 <td class="py-3.5 px-4 text-center cell-amber">0.0%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0 (Guardrail)</td>
-                <td class="py-3.5 px-4 text-center font-bold">1.67</td>
-                <td class="py-3.5 px-4 text-center cell-green">66.6%</td>
+                <td class="py-3.5 px-4 text-center cell-amber">11/180</td>
+                <td class="py-3.5 px-4 text-center cell-green">0/36 (0.0%)</td>
+                <td class="py-3.5 px-4 text-center font-bold">2.00</td>
+                <td class="py-3.5 px-4 text-center cell-green">60.0%</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="mt-3 text-xs text-muted font-mono leading-relaxed">
-          ★ Recommended v1 Launch Default — justified by asymmetric error cost (~₹1.74 for 25s of review vs. ₹2,500+ wrong-total penalty, both assumptions). Note: Error leak is 0 for every policy on the clean synthetic set (n=12) because the model made no mistakes, so this table shows workload, not risk. Real policy differences require the degraded-scan stress test.
+          ★ Recommended v1 Launch Default (n=36 stress-tested synthetic). Policy D catches all 6 wrong totals while cutting 60.0% of field review work (2.00 vs. 5.00 fields/doc). Policy B (3/36) and Policy C (2/36) both leak wrong totals when heavy degradation causes overconfident errors.
         </p>
       </div>
     </section>
@@ -431,7 +479,7 @@
           Unit economics &amp; break-even
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl">
-          Stress-test the monthly cost model from <code class="font-mono text-sm">roi_model.py</code> by toggling between <strong>Policy D</strong> and <strong>Policy C</strong> and adjusting volume, clerk rate, and wrong-total penalty (all defaults are assumptions until replaced with measured timings).
+          Stress-test the monthly cost model using the <strong>measured n=36 stress-test policy rates</strong> (Policy D: 2.00 fields/doc, 0/36 total leaks; Policy C: 1.14 fields/doc, 2/36 total leaks). Labor, penalty, and manual-entry defaults remain tagged as assumptions until replaced with measured operator timings.
         </p>
 
         <div class="mt-8 rounded-3xl bg-forest text-white p-6 sm:p-9">
@@ -495,20 +543,20 @@
             </div>
             <div class="rounded-2xl bg-white/5 p-4">
               <div class="text-[11px] font-mono uppercase text-emerald-100/75">AI + Review Cost</div>
-              <div id="kpi-ai" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-amberGuard">₹2,949</div>
+              <div id="kpi-ai" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-amberGuard">₹3,236</div>
             </div>
             <div class="rounded-2xl bg-white/5 p-4">
               <div class="text-[11px] font-mono uppercase text-emerald-100/75">Net Monthly Savings</div>
-              <div id="kpi-savings" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-emerald-300">₹9,551</div>
+              <div id="kpi-savings" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-emerald-300">₹9,264</div>
             </div>
             <div class="rounded-2xl bg-white/5 p-4">
               <div class="text-[11px] font-mono uppercase text-emerald-100/75">Break-Even Volume</div>
-              <div id="kpi-breakeven" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-white">48 docs/mo</div>
+              <div id="kpi-breakeven" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-white">49 docs/mo</div>
             </div>
           </div>
 
           <p class="mt-5 text-xs text-emerald-100/75 leading-relaxed">
-            Illustrative simulator—sliders let you stress-test assumptions until replaced with measured timings and stress-test leak rates. Policy D assumes 0.0% leaked wrong totals (1.67 fields/doc on synthetic set); Policy C assumes 0.5% illustrative leak risk (assumption) on unreviewed totals (0.67 fields/doc).
+            Powered by n=36 stress-tested synthetic policy rates: Policy D uses 0.0% (0/36) wrong-total leak and 2.00 fields/doc; Policy C uses 5.6% (2/36) measured stress-test leak and 1.14 fields/doc. Toggle between D and C to see how even a 2/36 leak rate wipes out Policy C's labor savings.
           </p>
         </div>
       </div>
@@ -528,14 +576,14 @@
             <div class="font-mono text-xs uppercase tracking-wider text-amberGuard font-bold">v1 Primary Metric (Launch)</div>
             <h3 class="mt-1 text-2xl font-extrabold">Field Workload Reduction</h3>
             <p class="mt-1.5 text-sm text-emerald-50/90">
-              Currently <strong>66.6%</strong> on the synthetic set (1.67 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally locks doc-level STR at 0%.
+              <strong>60.0%</strong> on the n=36 stress-tested synthetic set (2.00 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally locks doc-level STR at 0%.
             </p>
           </div>
           <div class="rounded-2xl bg-sage text-white p-6">
             <div class="font-mono text-xs uppercase tracking-wider text-emerald-100 font-bold">v2 North Star Metric</div>
             <h3 class="mt-1 text-2xl font-extrabold">Document-Level STR</h3>
             <p class="mt-1.5 text-sm text-emerald-50/95">
-              % of invoices requiring zero human review—unlocked in v2 for bills &lt;₹5,000 once deterministic math &amp; duplicate checks pass.
+              % of invoices requiring zero human review—unlocked in v2 for bills &lt;₹5,000 once deterministic math, image-quality gating, and duplicate checks pass.
             </p>
           </div>
         </div>
@@ -597,9 +645,9 @@
         <div class="mt-6 rounded-2xl bg-white border border-hairline p-6">
           <h3 class="text-xl font-bold text-forest">What I Didn't Test (Known Limits)</h3>
           <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc pl-5">
-            <li><strong>No large corpus of real scans yet:</strong> Current results are from 12 synthetic invoices; degraded-scan stress testing and redacted real bills are next.</li>
+            <li><strong>No large corpus of real scans yet:</strong> Evaluation covers 12 clean synthetic invoices and 36 degraded stress-test variants; a separate redacted real-bill benchmark is next.</li>
+            <li><strong>No measured manual baseline yet:</strong> ROI labor sliders use illustrative assumptions (360s manual, 25s/field review) until replaced with timed operator runs.</li>
             <li><strong>No line-item accuracy scoring:</strong> Line items (<code class="font-mono text-xs">SN / Item / Qty / Price / Amt</code>) are displayed for visual context in v1 and excluded from the 5-field score.</li>
-            <li><strong>Single-industry assumptions:</strong> ROI sliders use illustrative Indian SMB assumptions until replaced by measured clerk timings.</li>
             <li><strong>No load or abuse testing:</strong> Endpoint protection is scoped for a portfolio demo (4 MB cap, magic-byte MIME check, lightweight IP limit, and API spend cap).</li>
           </ul>
         </div>
@@ -608,10 +656,10 @@
         <div class="mt-8 rounded-3xl bg-amberGuard text-forest p-7 sm:p-10">
           <p class="font-mono text-xs uppercase tracking-widest font-bold">The Recommendation</p>
           <h3 class="mt-2 text-2xl sm:text-4xl font-extrabold max-w-2xl leading-tight">
-            Launch Policy D first, fix absent-field flagging second, graduate low-value bills to Policy C third.
+            Launch Policy D first, fix absent-field flagging second, graduate clean low-value bills to Policy C third.
           </h3>
           <p class="mt-3 text-sm sm:text-base font-medium max-w-3xl text-forest/90">
-            Keep human eyes on every <code class="font-mono bg-white/40 px-1 rounded">total_amount</code> while collecting real review timings and running degraded-scan and real-bill stress tests. Once <code class="font-mono bg-white/40 px-1 rounded">presence_status</code>, duplicate detection, and arithmetic checks pass, graduate invoices under ₹5,000 to Policy C.
+            The n=36 stress test proves why: Policy D blocked all 6 wrong totals (0/36 leaks) while cutting 60.0% of review work, whereas Policy C leaked 2/36 wrong totals on heavy scans. Keep human eyes on every <code class="font-mono bg-white/40 px-1 rounded">total_amount</code> in v1, and only graduate &lt;₹5,000 bills to Policy C after adding blur/quality gating, <code class="font-mono bg-white/40 px-1 rounded">presence_status</code>, and arithmetic checks.
           </p>
         </div>
       </div>
@@ -653,28 +701,6 @@
         const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
         prog.style.width = pct + "%";
       });
-
-      const smokeMetrics = [
-        { label: "Overall Field Accuracy (60/60, synthetic)", pct: 100, val: "60/60", color: "bg-sage" },
-        { label: "High-Confidence Precision (52/52, synthetic)", pct: 100, val: "52/52", color: "bg-forest" },
-        { label: "Auto-Pass Baseline (7/12 synthetic docs)", pct: 58.3, val: "58.3%", color: "bg-amberGuard" },
-        { label: "False-Flagged Clean Docs (5/12 deliberately blank)", pct: 41.7, val: "41.7%", color: "bg-[#B83227]" },
-        { label: "Hallucinations on Blank Fields (0/5, synthetic)", pct: 0, val: "0/5", color: "bg-sage" }
-      ];
-      document.getElementById("smoke-bars").innerHTML = smokeMetrics
-        .map(
-          (m) => `
-          <div>
-            <div class="flex justify-between gap-2 text-xs sm:text-sm mb-1.5">
-              <span class="font-medium text-ink">${m.label}</span>
-              <span class="font-mono font-bold text-forest tabular-nums">${m.val}</span>
-            </div>
-            <div class="h-3.5 rounded-full bg-alabaster overflow-hidden border border-hairline">
-              <div class="bar-fill h-full rounded-full ${m.color}" style="width:${m.pct}%"></div>
-            </div>
-          </div>`
-        )
-        .join("");
 
       const SAMPLE_INVOICES = [
         {
@@ -1000,8 +1026,9 @@
 
         const FIXED_TOOL = 1000;
         const API_PER_DOC = 1;
-        const avgFields = simPolicy === "D" ? 1.67 : 0.67;
-        const leakRate = simPolicy === "D" ? 0.0 : 0.005;
+        // Measured n=36 stress-tested synthetic rates
+        const avgFields = simPolicy === "D" ? 2.0 : 1.14;
+        const leakRate = simPolicy === "D" ? 0.0 : 2 / 36;
 
         const manualPerDoc = (manualSec / 3600) * rate;
         const reviewPerDoc = avgFields * (revSec / 3600) * rate;
