@@ -246,7 +246,7 @@
               <span class="rounded-full bg-forest/10 text-forest border border-forest/20 px-3 py-1 text-xs font-mono font-semibold">System Admin</span>
             </div>
             <p class="mt-2 text-sm text-muted">
-              Monitors extraction accuracy, fallback rates (<code class="font-mono text-xs">gemini-4-hydrogen</code> → <code class="font-mono text-xs">3.8-flash</code> → <code class="font-mono text-xs">3.5-flash-lite</code>), and policy thresholds.
+              Monitors extraction accuracy, fallback rates (<code class="font-mono text-xs">gemini-3.8-flash</code> → <code class="font-mono text-xs">3.5-flash-lite</code>), and policy thresholds.
             </p>
             <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
               <li>Maximizes Straight-Through Rate while locking total leaks at 0%</li>
@@ -265,7 +265,7 @@
           100% accuracy still hid a 41.7% workflow bug
         </h2>
         <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) with automatic model fallback on HTTP 429/503 errors. Running <code class="font-mono text-sm">score.py</code> on the 12-invoice smoke test produced spotless extraction—and uncovered a classic product design bug.
+          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) plus line-item rows with automatic model fallback on HTTP 429/503 errors. Running <code class="font-mono text-sm">score.py</code> on the 12-invoice smoke test produced spotless extraction—and uncovered a classic product design bug.
         </p>
 
         <div class="mt-8 rounded-2xl bg-white border border-hairline p-6 sm:p-7 space-y-5" id="smoke-bars"></div>
@@ -400,7 +400,7 @@
             <div>
               <div class="flex items-center justify-between text-xs font-mono text-muted border-b border-hairline pb-3">
                 <span id="doc-filename" class="font-semibold text-forest">inv01.pdf</span>
-                <span id="doc-model" class="rounded bg-sageSoft text-sage px-2 py-0.5 font-semibold">gemini-4-hydrogen</span>
+                <span id="doc-model" class="rounded bg-sageSoft text-sage px-2 py-0.5 font-semibold">gemini-3.8-flash</span>
               </div>
               <div id="doc-preview-container" class="mt-4"></div>
             </div>
@@ -410,7 +410,7 @@
             </div>
           </div>
 
-          <!-- Right Pane: Editable Extracted Fields -->
+          <!-- Right Pane: Editable Extracted Fields + Line Items -->
           <div class="lg:col-span-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
@@ -418,6 +418,24 @@
                 <span id="flagged-counter" class="text-xs font-mono font-semibold rounded-full bg-amberSoft text-[#8A6200] border border-amberGuard/50 px-3 py-1"></span>
               </div>
               <div id="fields-form" class="mt-4 space-y-3"></div>
+
+              <div class="mt-5 pt-4 border-t border-hairline">
+                <h4 class="font-mono text-xs uppercase tracking-wider text-muted font-bold mb-2">Line Items</h4>
+                <div class="overflow-x-auto rounded-xl border border-hairline">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-alabaster text-muted border-b border-hairline">
+                      <tr>
+                        <th class="py-2 px-2.5">SN</th>
+                        <th class="py-2 px-2.5">Item</th>
+                        <th class="py-2 px-2.5 text-right">Qty</th>
+                        <th class="py-2 px-2.5 text-right">Price</th>
+                        <th class="py-2 px-2.5 text-right">Amt</th>
+                      </tr>
+                    </thead>
+                    <tbody id="line-items-body" class="divide-y divide-hairline"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
 
             <div class="mt-6 pt-4 border-t border-hairline">
@@ -652,7 +670,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm font-semibold">
         <a
-          href="https://github.com/YOUR_USERNAME/invoice-extractor"
+          href="https://github.com/shishir-sing/invoice-extractor"
           target="_blank"
           rel="noopener noreferrer"
           class="rounded-full bg-forest text-white px-5 py-2.5 hover:bg-forestMid transition"
@@ -679,6 +697,13 @@
 
   <script>
     (function () {
+      const esc = (v) =>
+        String(v ?? "—")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
       // 1. Pinned Scroll Progress Bar
       const prog = document.getElementById("scroll-progress");
       window.addEventListener("scroll", () => {
@@ -716,7 +741,7 @@
         {
           id: "inv01.pdf",
           label: "inv01.pdf — Clean GST Bill",
-          model: "gemini-4-hydrogen",
+          model: "gemini-3.8-flash",
           typeLabel: "Tax Invoice · PDF",
           previewLines: [
             ["Vendor", "Sharma Electricals Pvt Ltd"],
@@ -733,12 +758,15 @@
             invoice_number: { value: "SE/2026/0412", confidence: "high" },
             invoice_date: { value: "2026-03-05", confidence: "high" },
             total_amount: { value: "8850.00", confidence: "high" }
-          }
+          },
+          line_items: [
+            { sn: "1", item: "MCB 32A SPN Breaker", qty: "10", price: "750.00", amt: "7500.00" }
+          ]
         },
         {
           id: "inv07.jpg",
           label: "inv07.jpg — Cash Memo (No GSTIN)",
-          model: "gemini-4-hydrogen",
+          model: "gemini-3.8-flash",
           typeLabel: "Non-GST Cash Memo · JPG",
           previewLines: [
             ["Vendor", "Metro Packaging Stores"],
@@ -753,12 +781,15 @@
             invoice_number: { value: "00419", confidence: "medium" },
             invoice_date: { value: "2026-04-14", confidence: "high" },
             total_amount: { value: "1420.00", confidence: "high" }
-          }
+          },
+          line_items: [
+            { sn: "1", item: "Corrugated Mailer Boxes", qty: "40", price: "35.50", amt: "1420.00" }
+          ]
         },
         {
           id: "inv12.jpg",
           label: "inv12.jpg — Cropped Header",
-          model: "gemini-3.8-flash (fallback)",
+          model: "gemini-3.5-flash-lite (fallback)",
           typeLabel: "Cropped Photo · JPG",
           previewLines: [
             ["Header", "[cropped at top edge]"],
@@ -773,7 +804,10 @@
             invoice_number: { value: "LOG-883", confidence: "medium" },
             invoice_date: { value: "2026-02-28", confidence: "high" },
             total_amount: { value: "12600.00", confidence: "medium" }
-          }
+          },
+          line_items: [
+            { sn: "1", item: "Linehaul Freight Charge", qty: "1", price: "12600.00", amt: "12600.00" }
+          ]
         }
       ];
 
@@ -838,7 +872,7 @@
         renderSampleButtons();
 
         document.getElementById("doc-filename").textContent = currentDoc.id;
-        document.getElementById("doc-model").textContent = currentDoc.model || "gemini-4-hydrogen";
+        document.getElementById("doc-model").textContent = currentDoc.model || "gemini-3.8-flash";
         document.getElementById("doc-type-label").textContent = currentDoc.typeLabel || "Uploaded Invoice";
 
         const preview = document.getElementById("doc-preview-container");
@@ -846,7 +880,7 @@
           if (currentDoc.isPdf) {
             preview.innerHTML = `
               <div class="rounded-xl bg-white border border-hairline p-6 text-center text-sm text-muted">
-                <div class="font-mono font-bold text-forest mb-1">${currentDoc.id}</div>
+                <div class="font-mono font-bold text-forest mb-1">${esc(currentDoc.id)}</div>
                 <div>PDF uploaded successfully. Extracted fields appear on the right.</div>
               </div>
             `;
@@ -861,8 +895,8 @@
                   const isTotal = k === "TOTAL";
                   return `
                     <div class="flex justify-between gap-4 ${isTotal ? "pt-3 border-t border-hairline font-bold text-base text-forest" : ""}">
-                      <span class="font-mono text-xs text-muted uppercase">${k}</span>
-                      <span class="${isTotal ? "font-mono" : ""}">${v}</span>
+                      <span class="font-mono text-xs text-muted uppercase">${esc(k)}</span>
+                      <span class="${isTotal ? "font-mono" : ""}">${esc(v)}</span>
                     </div>
                   `;
                 })
@@ -901,6 +935,23 @@
         }).join("");
 
         document.getElementById("flagged-counter").textContent = `${flaggedCount}/5 flagged`;
+
+        const items = Array.isArray(currentDoc.line_items) ? currentDoc.line_items : [];
+        document.getElementById("line-items-body").innerHTML = items.length
+          ? items
+              .map(
+                (row) => `
+                  <tr>
+                    <td class="py-2 px-2.5 text-muted">${esc(row.sn)}</td>
+                    <td class="py-2 px-2.5 font-sans text-ink">${esc(row.item)}</td>
+                    <td class="py-2 px-2.5 text-right tabular-nums">${esc(row.qty)}</td>
+                    <td class="py-2 px-2.5 text-right tabular-nums">${esc(row.price)}</td>
+                    <td class="py-2 px-2.5 text-right tabular-nums font-semibold">${esc(row.amt)}</td>
+                  </tr>
+                `
+              )
+              .join("")
+          : `<tr><td colspan="5" class="py-3 px-2.5 text-muted text-center">No line items extracted.</td></tr>`;
       }
 
       function renderLog() {
@@ -913,12 +964,12 @@
           .map(
             (r) => `
             <tr>
-              <td class="py-2 pr-3 font-semibold text-forest">${r.doc_id}</td>
-              <td class="py-2 pr-3">${r.policy}</td>
-              <td class="py-2 pr-3">${r.action}</td>
-              <td class="py-2 pr-3">${r.time_spent_sec}s</td>
-              <td class="py-2 pr-3">${r.fields_edited}</td>
-              <td class="py-2 text-sage font-semibold">${r.status}</td>
+              <td class="py-2 pr-3 font-semibold text-forest">${esc(r.doc_id)}</td>
+              <td class="py-2 pr-3">${esc(r.policy)}</td>
+              <td class="py-2 pr-3">${esc(r.action)}</td>
+              <td class="py-2 pr-3">${esc(r.time_spent_sec)}s</td>
+              <td class="py-2 pr-3">${esc(r.fields_edited)}</td>
+              <td class="py-2 text-sage font-semibold">${esc(r.status)}</td>
             </tr>
           `
           )
@@ -1003,11 +1054,12 @@
           uploadedPreviewUrl = URL.createObjectURL(file);
           currentDoc = {
             id: file.name,
-            model: data.model_used || "gemini-4-hydrogen",
+            model: data.model_used || "gemini-3.8-flash",
             typeLabel: `Live Upload · ${file.type || "Document"}`,
             isPdf: file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"),
             previewLines: [],
-            fields: data.fields
+            fields: data.fields,
+            line_items: Array.isArray(data.line_items) ? data.line_items : []
           };
           startPerf = performance.now();
           showStatus(`Extracted ${file.name} live via ${currentDoc.model} in ${data.latency_sec || "—"}s.`, "ok");

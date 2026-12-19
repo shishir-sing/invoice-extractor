@@ -16,12 +16,21 @@ class ExtractedField(BaseModel):
     confidence: Literal["high", "medium", "low"] = "low"
 
 
+class LineItem(BaseModel):
+    sn: Optional[str] = None
+    item: Optional[str] = None
+    qty: Optional[str] = None
+    price: Optional[str] = None
+    amt: Optional[str] = None
+
+
 class InvoiceExtraction(BaseModel):
     vendor_name: ExtractedField
     gstin: ExtractedField
     invoice_number: ExtractedField
     invoice_date: ExtractedField
     total_amount: ExtractedField
+    line_items: list[LineItem] = []
 
 
 MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
@@ -33,7 +42,14 @@ PROMPT = """Extract these 5 fields from the invoice image/PDF:
 - invoice_date: Strictly YYYY-MM-DD (null if absent)
 - total_amount: Plain numeric grand total without currency symbols or commas
 
-Rate each field's confidence as 'high', 'medium', or 'low'. Do NOT invent missing or cropped values—return null."""
+Also extract line_items as an array of objects:
+- sn: Serial/row number as a string (null if absent)
+- item: Item name/description, keeping any tax label printed on that row (null if absent)
+- qty: Quantity as a string (null if absent)
+- price: Unit price without currency symbols or commas (null if absent)
+- amt: Line total/amount without currency symbols or commas (null if absent)
+
+Rate each header field's confidence as 'high', 'medium', or 'low'. Do NOT invent missing or cropped values—return null."""
 
 
 class handler(BaseHTTPRequestHandler):
@@ -93,14 +109,16 @@ class handler(BaseHTTPRequestHandler):
                             response_schema=InvoiceExtraction,
                         ),
                     )
-                    extracted_fields = json.loads(resp.text)
+                    parsed = json.loads(resp.text)
+                    line_items = parsed.pop("line_items", [])
                     self._send_json(
                         200,
                         {
                             "status": "ok",
                             "model_used": model,
                             "latency_sec": round(time.perf_counter() - t0, 1),
-                            "fields": extracted_fields,
+                            "fields": parsed,
+                            "line_items": line_items,
                         },
                     )
                     return
