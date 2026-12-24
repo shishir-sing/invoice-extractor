@@ -1190,14 +1190,17 @@
       <!-- 10. ROLLOUT -->
       <section id="prd-rollout" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
         <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 10 · Rollout Plan</p>
-        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Phased Release &amp; Entry Conditions</h2>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Phased Release, Batch Excel Workflow &amp; Entry Conditions</h2>
+        <p class="mt-2 text-sm text-muted leading-relaxed">
+          Rollout moves from single-bill validation (v1) to a practical batch-to-Excel workflow (Phase 2) before expanding into wider production and accounting-suite automation (Phase 3).
+        </p>
 
         <div class="mt-5 grid md:grid-cols-3 gap-4 text-sm">
           <div class="rounded-2xl bg-alabaster border border-hairline p-5 flex flex-col justify-between">
             <div>
-              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 1 · Shadow Mode</div>
+              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 1 · Shadow Mode (v1 Single-Bill)</div>
               <p class="mt-2 text-muted leading-relaxed">
-                Run BillFlow AI in parallel with existing manual entry without posting extracted values to accounting, logging real-bill errors and baseline clerk entry time.
+                Run the current single-bill extractor in parallel with manual entry without posting to accounting—logging real-bill accuracy, reviewer catch rate, and baseline operator timing.
               </p>
             </div>
             <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
@@ -1205,23 +1208,23 @@
             </div>
           </div>
 
-          <div class="rounded-2xl bg-alabaster border border-hairline p-5 flex flex-col justify-between">
+          <div class="rounded-2xl bg-amberSoft/40 border border-amberGuard/60 p-5 flex flex-col justify-between">
             <div>
-              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 2 · Small Pilot</div>
-              <p class="mt-2 text-muted leading-relaxed">
-                Move a small AP group onto the Policy D review queue as their assisted entry workflow, keeping a person on every grand total and every low/medium-confidence field.
+              <div class="font-mono text-xs uppercase font-bold text-[#8A6200]">Phase 2 · Small Pilot (Batch Upload → Excel Export)</div>
+              <p class="mt-2 text-ink leading-relaxed">
+                Upgrade from single-bill upload to <strong>batch intake (10–15 bills per upload)</strong>. Clerks review flagged fields and every <code class="font-mono text-xs">total_amount</code> in one Policy D queue, then export a single consolidated <strong>Excel (<code class="font-mono text-xs">.xlsx</code>) register</strong> containing all approved bill rows (plus review status/audit columns).
               </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+            <div class="mt-4 pt-3 border-t border-amberGuard/40 text-xs text-ink">
               <strong class="font-mono text-forest">Entry condition:</strong> Shadow mode completes on real invoices with operator timing and reviewer catch rate measured, and the <code class="font-mono">presence_status</code> vs. <code class="font-mono">confidence</code> fix is verified.
             </div>
           </div>
 
           <div class="rounded-2xl bg-alabaster border border-hairline p-5 flex flex-col justify-between">
             <div>
-              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 3 · Wider Release</div>
+              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 3 · Wider Release &amp; Selective STR</div>
               <p class="mt-2 text-muted leading-relaxed">
-                Expand Policy D across the broader AP queue, and selectively graduate clean &lt;₹5,000 bills toward straight-through approval only where automated checks pass.
+                Expand batch-to-Excel and ERP-ready exports across the broader AP queue, and selectively graduate clean &lt;₹5,000 bills toward straight-through approval only where automated checks pass.
               </p>
             </div>
             <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
