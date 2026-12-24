@@ -7,7 +7,7 @@
   <title>BillFlow AI · AI Product Prototype and Design Study</title>
   <meta
     name="description"
-    content="An interactive AI Product Prototype and Design Study for BillFlow AI by Shishir Singh: GST invoice extraction, stress-tested confidence routing trade-offs (n=36), a playable human-review queue with live upload, and ROI modeling for Indian SMBs."
+    content="An interactive AI Product Prototype, PRD, and Design Study for BillFlow AI by Shishir Singh: Let the model do the typing; keep a person on every total."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,7 +55,7 @@
       --green: #146C43;
       --green-soft: #E3F4EC;
     }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
     body {
       background: var(--bg);
       color: #16211E;
@@ -66,10 +66,9 @@
     h1, h2, h3 { font-family: "Fraunces", Georgia, serif; letter-spacing: -0.025em; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     #scroll-progress {
-      position: fixed; top: 0; left: 0; height: 4px; width: 0%;
-      background: var(--amber); z-index: 50; transition: width 0.08s linear;
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--amber); z-index: 60; transition: width 0.08s linear;
     }
-    .bar-fill { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     .cell-green { background: var(--green-soft); color: var(--green); font-weight: 700; }
     .cell-amber { background: var(--amber-soft); color: #8A6200; font-weight: 700; }
     .cell-red { background: var(--red-soft); color: var(--red); font-weight: 700; }
@@ -79,608 +78,1048 @@
       background-image: radial-gradient(#E4E2DA 0.7px, transparent 0.7px);
       background-size: 16px 16px;
     }
+    @media print {
+      #scroll-progress, #top-nav { display: none; }
+      table { font-size: 11px !important; }
+    }
   </style>
 </head>
 <body class="selection:bg-amberGuard/30 selection:text-forest">
   <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- HERO BANNER -->
-  <header class="bg-forest text-white border-b-[8px] border-amberGuard">
-    <div class="max-w-[1000px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
-      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-mono text-emerald-100/90 tracking-wide">
-        <span>AI Product Prototype and Design Study</span>
-        <span aria-hidden="true">·</span>
-        <span>Human-in-the-Loop AP</span>
-        <span aria-hidden="true">·</span>
-        <span>Indian SMBs</span>
-        <span aria-hidden="true">·</span>
-        <span>Shishir Singh</span>
+  <!-- STICKY NAVIGATION BAR -->
+  <nav id="top-nav" class="sticky top-0 z-50 bg-forest/95 backdrop-blur-md border-b border-white/10 text-white">
+    <div class="max-w-[1000px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button
+        type="button"
+        id="nav-brand"
+        class="flex items-center gap-2.5 text-left group focus:outline-none"
+        aria-label="BillFlow AI Home"
+      >
+        <span class="w-2.5 h-2.5 rounded-full bg-amberGuard shrink-0"></span>
+        <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-amberGuard transition">
+          BillFlow AI
+        </span>
+        <span class="hidden md:inline-block font-mono text-[11px] text-emerald-100/60 border-l border-white/15 pl-2.5">
+          v1 Prototype
+        </span>
+      </button>
+
+      <!-- Segmented View Tabs -->
+      <div
+        class="flex items-center gap-1 rounded-full bg-white/10 border border-white/15 p-1"
+        role="tablist"
+        aria-label="Page sections"
+      >
+        <button
+          type="button"
+          role="tab"
+          data-view-tab="study"
+          aria-selected="true"
+          class="nav-view-btn rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-mono font-bold transition"
+        >
+          Case Study &amp; Demo
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-view-tab="prd"
+          aria-selected="false"
+          class="nav-view-btn rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-mono font-bold transition"
+        >
+          PRD
+        </button>
       </div>
 
-      <h1 class="mt-5 text-4xl sm:text-6xl lg:text-[64px] font-extrabold leading-[1.05] max-w-4xl">
-        Assisted invoice entry: <em class="italic font-semibold text-amberGuard not-italic underline decoration-amberGuard/40 underline-offset-8">humans check the total</em>, the model does the typing.
-      </h1>
-
-      <p class="mt-6 text-lg sm:text-xl text-emerald-50/90 max-w-2xl leading-relaxed">
-        BillFlow AI is a working prototype for Indian SMB accounts payable teams—using a Gemini fallback pipeline and a human-in-the-loop review queue stress-tested across 36 degraded synthetic invoices to cut manual typing while blocking wrong-total leaks.
-      </p>
-
-      <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">60.0%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Fewer fields to check (n=36 stress-tested synthetic, Policy D)</div>
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">0/36</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Wrong-total leaks in Policy D (vs. 2/36 in Policy C)</div>
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">98.3%</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Mild &amp; medium scan accuracy (26.7% on heavy)</div>
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">1</div>
-          <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Design bug found (absent vs. uncertain)</div>
-        </div>
-      </div>
-
-      <div class="mt-9 flex flex-wrap items-center gap-3">
-        <a href="#demo" class="inline-flex items-center gap-2 rounded-full bg-amberGuard text-forest font-bold px-6 py-3 text-sm sm:text-base hover:brightness-105 transition">
-          Try the live review demo
-        </a>
-        <a href="#roi" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
-          Play with unit economics
-        </a>
-        <a href="https://github.com/shishir-sing/invoice-extractor" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
-          GitHub Repo
-        </a>
-        <a href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
-          Read PRD
-        </a>
+      <!-- Right Action -->
+      <div class="hidden sm:flex items-center gap-2">
+        <button
+          type="button"
+          id="nav-jump-demo"
+          class="rounded-full bg-amberGuard text-forest font-bold px-4 py-1.5 text-xs hover:brightness-105 transition"
+        >
+          Try Live Queue
+        </button>
       </div>
     </div>
-  </header>
+  </nav>
 
-  <main>
-    <!-- CHAPTER 1: THE PROBLEM & PERSONAS -->
-    <section class="border-b border-hairline py-16 sm:py-20">
-      <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 1 · The Problem &amp; Personas</p>
-        <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          Manual AP breaks down in the messy middle
-        </h2>
-        <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          Every month, Indian SMB finance teams process hundreds of courier bills, packaging invoices, SaaS receipts, warehouse utilities, and local cash memos arriving as digital PDFs, scanned paper bills, and skewed or cropped WhatsApp photos. Clerks spend hours re-typing <strong>15-character GSTINs</strong>, normalizing mixed Indian date formats (<code class="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-hairline">28-Feb-26</code>, <code class="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-hairline">14.04.2026</code>, <code class="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-hairline">05/03/2026</code>), and checking non-GST cash memos into TallyPrime or Zoho Books.
+  <!-- ========================================================= -->
+  <!-- VIEW 1: CASE STUDY & LIVE DEMO                            -->
+  <!-- ========================================================= -->
+  <div id="view-study" role="tabpanel">
+    <!-- HERO BANNER -->
+    <header class="bg-forest text-white border-b-[8px] border-amberGuard">
+      <div class="max-w-[1000px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-mono text-emerald-100/90 tracking-wide">
+          <span>AI Product Prototype and Design Study</span>
+          <span aria-hidden="true">·</span>
+          <span>Human-in-the-Loop AP</span>
+          <span aria-hidden="true">·</span>
+          <span>Indian SMBs</span>
+          <span aria-hidden="true">·</span>
+          <span>Shishir Singh</span>
+        </div>
+
+        <h1 class="mt-5 text-4xl sm:text-6xl lg:text-[62px] font-extrabold leading-[1.06] max-w-4xl">
+          Let the model do the typing; <span class="text-amberGuard underline decoration-amberGuard/40 underline-offset-8">keep a person on every total</span>.
+        </h1>
+
+        <p class="mt-6 text-lg sm:text-xl text-emerald-50/90 max-w-2xl leading-relaxed">
+          BillFlow AI turns messy PDFs and phone photos of Indian GST bills into pre-filled review queues—cutting repetitive field entry while keeping human eyes on the one number that causes payment errors.
         </p>
 
-        <div class="mt-8 grid md:grid-cols-2 gap-5">
-          <article class="rounded-2xl bg-white border border-hairline p-6">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-2xl font-bold text-forest">Ramesh</h3>
-              <span class="rounded-full bg-sageSoft text-sage border border-sage/25 px-3 py-1 text-xs font-mono font-semibold">AP Clerk · Primary</span>
-            </div>
-            <p class="mt-2 text-sm text-muted">Processes 50–100 supplier, courier, packaging, and utility bills daily for a fast-growing D2C or multi-branch SMB.</p>
-            <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
-              <li>Wants to clear the daily queue before payment cutoff</li>
-              <li>Struggles with blurry mobile photos and cluttered PDFs</li>
-              <li>Needs uncertain fields highlighted so eyes jump straight there</li>
-            </ul>
-          </article>
+        <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
+            <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">60.0%</div>
+            <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Fewer fields checked per bill (12 base invoices × 3 quality levels)</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
+            <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">100%</div>
+            <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Grand totals routed to a human (vs. 2/36 leaked unchecked in confidence-only)</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
+            <div class="text-3xl sm:text-4xl font-display font-extrabold text-white tabular-nums">98.3%</div>
+            <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Accuracy on mild &amp; medium scans (drops to 26.7% on heavy blur)</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/15 p-4">
+            <div class="text-3xl sm:text-4xl font-display font-extrabold text-amberGuard tabular-nums">1</div>
+            <div class="mt-1 text-xs sm:text-sm text-emerald-100/80">Schema bug caught (absent fields flagged as uncertain)</div>
+          </div>
+        </div>
 
-          <article class="rounded-2xl bg-white border border-hairline p-6">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-2xl font-bold text-forest">Priya</h3>
-              <span class="rounded-full bg-amberSoft text-[#8A6200] border border-amberGuard/40 px-3 py-1 text-xs font-mono font-semibold">Finance Manager · Secondary</span>
-            </div>
-            <p class="mt-2 text-sm text-muted">Oversees vendor payouts, GSTR-2B ITC reconciliation, and budgets across warehouses, marketing, stores, and projects.</p>
-            <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
-              <li>Demands zero silent overpayments on grand totals</li>
-              <li>Needs immutable audit trails of human edits &amp; review time</li>
-              <li>Splits single bulk invoices across multiple cost centers</li>
-            </ul>
-          </article>
-
-          <article class="rounded-2xl bg-white border border-hairline p-6">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-2xl font-bold text-forest">Arjun</h3>
-              <span class="rounded-full bg-alabaster text-ink border border-hairline px-3 py-1 text-xs font-mono font-semibold">Ops / Procurement</span>
-            </div>
-            <p class="mt-2 text-sm text-muted">Warehouse manager, store lead, or procurement executive forwarding PDFs and smartphone photos of delivery receipts to AP.</p>
-            <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
-              <li>Gets frequent follow-up pings when vendor headers are cropped</li>
-              <li>Needs fast confirmation that a bill is legible and received</li>
-            </ul>
-          </article>
-
-          <article class="rounded-2xl bg-white border border-hairline p-6">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-2xl font-bold text-forest">AI Product / Ops Lead</h3>
-              <span class="rounded-full bg-forest/10 text-forest border border-forest/20 px-3 py-1 text-xs font-mono font-semibold">System Admin</span>
-            </div>
-            <p class="mt-2 text-sm text-muted">Monitors extraction accuracy, fallback rates (<code class="font-mono text-xs">gemini-3.8-flash</code> → <code class="font-mono text-xs">3.5-flash-lite</code>), and policy thresholds.</p>
-            <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
-              <li>Balances clerk workload against silent payment-total errors</li>
-              <li>Compares Policies A–D before shifting live routing rules</li>
-            </ul>
-          </article>
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a href="#decision" class="inline-flex items-center gap-2 rounded-full bg-amberGuard text-forest font-bold px-6 py-3 text-sm sm:text-base hover:brightness-105 transition">
+            Try the live review demo
+          </a>
+          <a href="#tradeoffs" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
+            Explore trade-offs &amp; ROI
+          </a>
+          <button
+            type="button"
+            data-open-prd
+            class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition"
+          >
+            Read PRD
+          </button>
+          <a href="https://github.com/shishir-sing/invoice-extractor" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-3 text-sm sm:text-base hover:bg-white/10 transition">
+            GitHub Repo
+          </a>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- CHAPTER 2: THE PIPELINE, SMOKE TEST & STRESS TEST -->
-    <section class="border-b border-hairline py-16 sm:py-20">
-      <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 2 · Smoke Test &amp; Degraded-Scan Stress Test</p>
-        <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          98.3% on mild/medium scans, cliff-edge failure on heavy scans
-        </h2>
-        <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          Our v1 Python pipeline enforces strict Pydantic schemas across 5 core fields (<code class="font-mono text-sm">vendor_name</code>, <code class="font-mono text-sm">gstin</code>, <code class="font-mono text-sm">invoice_number</code>, <code class="font-mono text-sm">invoice_date</code>, <code class="font-mono text-sm">total_amount</code>) plus line-item rows with automatic model fallback on HTTP 429/503 errors. After validating pipeline mechanics on 12 clean synthetic invoices (5 with a field deliberately missing), we degraded all 12 bills at 3 severity levels (<strong>n=36 stress-tested synthetic</strong>) using <code class="font-mono text-sm">degrade.py</code> and <code class="font-mono text-sm">run_stress.py</code>.
-        </p>
+    <main>
+      <!-- CHAPTER 1: THE PROBLEM -->
+      <section class="border-b border-hairline py-16 sm:py-20">
+        <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 1 · The Problem</p>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
+            Manual bill entry breaks down in the messy middle
+          </h2>
 
-        <!-- Stress Test Severity Breakdown -->
-        <div class="mt-8 overflow-x-auto rounded-2xl border border-hairline bg-white">
-          <table class="w-full min-w-[540px] text-left text-sm">
-            <thead class="bg-forest text-white font-mono text-xs uppercase">
-              <tr>
-                <th class="py-3.5 px-4">Degradation Level (Stress-Tested Synthetic)</th>
-                <th class="py-3.5 px-4 text-center">Docs</th>
-                <th class="py-3.5 px-4 text-center">Correct Fields</th>
-                <th class="py-3.5 px-4 text-center">Field Accuracy</th>
-                <th class="py-3.5 px-4 text-center">Wrong Totals</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-hairline tabular-nums font-mono text-[13px]">
-              <tr>
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Mild (light blur / skew)</td>
-                <td class="py-3.5 px-4 text-center">12</td>
-                <td class="py-3.5 px-4 text-center">59/60</td>
-                <td class="py-3.5 px-4 text-center cell-green">98.3%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Medium (phone photo noise)</td>
-                <td class="py-3.5 px-4 text-center">12</td>
-                <td class="py-3.5 px-4 text-center">59/60</td>
-                <td class="py-3.5 px-4 text-center cell-green">98.3%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Heavy (severe blur / compression)</td>
-                <td class="py-3.5 px-4 text-center">12</td>
-                <td class="py-3.5 px-4 text-center">16/60</td>
-                <td class="py-3.5 px-4 text-center cell-red">26.7%</td>
-                <td class="py-3.5 px-4 text-center cell-red">6</td>
-              </tr>
-              <tr class="bg-alabaster font-bold">
-                <td class="py-3.5 px-4 font-sans text-forest">All Stress-Tested Synthetic</td>
-                <td class="py-3.5 px-4 text-center">36</td>
-                <td class="py-3.5 px-4 text-center">134/180</td>
-                <td class="py-3.5 px-4 text-center cell-amber">74.4%</td>
-                <td class="py-3.5 px-4 text-center cell-red">6</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <!-- Why I Built This -->
+          <div class="mt-7 rounded-2xl bg-sageSoft/70 border border-sage/25 p-6">
+            <div class="font-mono text-xs uppercase tracking-wider font-bold text-sage">Why I Built This</div>
+            <p class="mt-2 text-sm sm:text-base text-ink leading-relaxed">
+              During my summer engineering internship with <strong>Indian Railways</strong>, I saw how much coordination and inventory tracking still hinges on manual document reconciliation across departments. At home, my father works in a <strong>government organization</strong> where staff deal with the same recurring bottleneck—keying supplier bills, receipts, and vouchers from PDFs and scanned paper into trackers by hand. In both environments, full "zero-touch" AI is a non-starter because a single misread amount triggers audit headaches, yet typing every 15-character GSTIN and invoice date manually wastes hours. I built BillFlow AI to test the practical middle ground: let the model do the typing, and keep a person on every total.
+            </p>
+          </div>
 
-        <div class="mt-6 rounded-2xl bg-amberSoft border-l-[6px] border-amberGuard p-6">
-          <div class="font-mono text-xs uppercase tracking-wider font-bold text-[#8A6200]">The v1 Design Bug Found on Clean Docs</div>
-          <h3 class="mt-1 text-xl sm:text-2xl font-bold text-forest">
-            Conflating absent fields with low confidence flagged 41.7% (5/12) of perfectly extracted synthetic invoices for review.
-          </h3>
-          <p class="mt-2 text-sm sm:text-base text-ink/90 leading-relaxed">
-            The 41.7% rate reflects the clean test set's design (5 of 12 documents had a field removed on purpose), not a real-world frequency. When a cash memo legitimately had no GSTIN or a cropped photo had no visible vendor name, the model correctly returned <code class="font-mono bg-white/80 px-1 rounded">null</code>—but marked confidence as <code class="font-mono bg-white/80 px-1 rounded">low</code>. <strong>v2 Fix:</strong> Add a separate <code class="font-mono bg-white/80 px-1 rounded">presence_status</code> field (<code class="font-mono">present</code> / <code class="font-mono">absent</code> / <code class="font-mono">unreadable</code>) decoupled from <code class="font-mono">confidence</code> (<code class="font-mono">high</code> / <code class="font-mono">medium</code> / <code class="font-mono">low</code>).
+          <p class="mt-6 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
+            The same friction hits Indian SMB accounts payable teams every month—courier bills, packaging invoices, utilities, and local cash memos arriving as digital PDFs, scanned bills, and cropped WhatsApp photos. Clerks repeatedly transcribe <strong>15-character GSTINs</strong>, normalize mixed Indian date formats (<code class="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-hairline">28-Feb-26</code>, <code class="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-hairline">14.04.2026</code>, <code class="font-mono text-sm bg-white px-1.5 py-0.5 rounded border border-hairline">05/03/2026</code>), and verify non-GST cash memos before posting into TallyPrime or Zoho Books.
           </p>
-        </div>
-      </div>
-    </section>
 
-    <!-- CHAPTER 3: ROUTING POLICY SCORECARD -->
-    <section class="border-b border-hairline py-16 sm:py-20">
-      <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 3 · Stress-Tested Policy Scorecard (n=36)</p>
-        <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          Four policies, one empirically safe launch default
-        </h2>
-        <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
-          From <code class="font-mono text-sm">run_stress.py</code> across all <strong>36 stress-tested synthetic invoices</strong>: under heavy degradation, model confidence alone leaks wrong totals. Because checking one field takes ~25s (~₹1.74 at ₹250/hr, assumption) while a leaked wrong total can cost ₹2,500+ (assumption), <strong>Policy D</strong> is the only automated policy with zero wrong-total leaks.
-        </p>
-
-        <div class="mt-7 overflow-x-auto rounded-2xl border border-hairline bg-white">
-          <table class="w-full min-w-[700px] text-left text-sm">
-            <thead class="bg-forest text-white font-mono text-xs uppercase">
-              <tr>
-                <th class="py-3.5 px-4">Policy</th>
-                <th class="py-3.5 px-4">Flagging Rule</th>
-                <th class="py-3.5 px-4 text-center">Doc-Level STR</th>
-                <th class="py-3.5 px-4 text-center">Field Leaks</th>
-                <th class="py-3.5 px-4 text-center">Wrong-Total Leaks</th>
-                <th class="py-3.5 px-4 text-center">Avg Fields/Doc</th>
-                <th class="py-3.5 px-4 text-center">Workload Cut</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-hairline tabular-nums font-mono text-[13px]">
-              <tr>
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy A</td>
-                <td class="py-3.5 px-4 font-sans text-muted">Review all 5 fields</td>
-                <td class="py-3.5 px-4 text-center cell-red">0.0%</td>
-                <td class="py-3.5 px-4 text-center cell-green">0/180</td>
-                <td class="py-3.5 px-4 text-center cell-green">0/36</td>
-                <td class="py-3.5 px-4 text-center">5.00</td>
-                <td class="py-3.5 px-4 text-center cell-red">0.0%</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy B</td>
-                <td class="py-3.5 px-4 font-sans text-muted">Low confidence only</td>
-                <td class="py-3.5 px-4 text-center cell-green">66.7%</td>
-                <td class="py-3.5 px-4 text-center cell-red">24/180</td>
-                <td class="py-3.5 px-4 text-center cell-red">3/36 (8.3%)</td>
-                <td class="py-3.5 px-4 text-center">0.83</td>
-                <td class="py-3.5 px-4 text-center cell-green">83.3%</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy C</td>
-                <td class="py-3.5 px-4 font-sans text-muted">Low + Medium confidence</td>
-                <td class="py-3.5 px-4 text-center cell-green">55.6%</td>
-                <td class="py-3.5 px-4 text-center cell-amber">13/180</td>
-                <td class="py-3.5 px-4 text-center cell-red">2/36 (5.6%)</td>
-                <td class="py-3.5 px-4 text-center">1.14</td>
-                <td class="py-3.5 px-4 text-center cell-green">77.2%</td>
-              </tr>
-              <tr class="bg-amberSoft/40">
-                <td class="py-3.5 px-4 font-sans font-bold text-forest">Policy D ★</td>
-                <td class="py-3.5 px-4 font-sans text-ink font-medium">Low + Med + mandatory total_amount</td>
-                <td class="py-3.5 px-4 text-center cell-amber">0.0%</td>
-                <td class="py-3.5 px-4 text-center cell-amber">11/180</td>
-                <td class="py-3.5 px-4 text-center cell-green">0/36 (0.0%)</td>
-                <td class="py-3.5 px-4 text-center font-bold">2.00</td>
-                <td class="py-3.5 px-4 text-center cell-green">60.0%</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="mt-3 text-xs text-muted font-mono leading-relaxed">
-          ★ Recommended v1 Launch Default (n=36 stress-tested synthetic). Policy D catches all 6 wrong totals while cutting 60.0% of field review work (2.00 vs. 5.00 fields/doc). Policy B (3/36) and Policy C (2/36) both leak wrong totals when heavy degradation causes overconfident errors.
-        </p>
-      </div>
-    </section>
-
-    <!-- CHAPTER 4: PLAYABLE DEMO & LIVE UPLOAD -->
-    <section id="demo" class="border-b border-hairline py-16 sm:py-20">
-      <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 4 · Playable Demo &amp; Live Upload</p>
-            <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest">Human Review Queue</h2>
+          <div class="mt-8 flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-xl font-bold text-forest">Who This Is Designed For</h3>
+            <span class="rounded-full bg-white border border-hairline px-3 py-1 text-xs font-mono text-muted">Proto-personas · Illustrative</span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1 rounded-full bg-white border border-hairline p-1" role="group" aria-label="Routing policy toggle">
-            <button data-policy="A" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy A</button>
-            <button data-policy="B" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy B</button>
-            <button data-policy="C" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy C</button>
-            <button data-policy="D" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy D</button>
+          <div class="mt-4 grid md:grid-cols-2 gap-5">
+            <article class="rounded-2xl bg-white border border-hairline p-6">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-2xl font-bold text-forest">Ramesh</h3>
+                <span class="rounded-full bg-sageSoft text-sage border border-sage/25 px-3 py-1 text-xs font-mono font-semibold">Primary User · AP Clerk</span>
+              </div>
+              <p class="mt-2 text-sm text-muted">
+                Processes <strong>50–100 bills/day (assumed)</strong> across suppliers, couriers, and utilities for a growing SMB or branch office.
+              </p>
+              <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
+                <li>Wants to clear the daily queue before payment cutoff without re-typing every field</li>
+                <li>Struggles with blurry mobile photos, cropped headers, and mixed date formats</li>
+                <li>Needs uncertain fields and grand totals highlighted so eyes jump straight there</li>
+              </ul>
+            </article>
+
+            <article class="rounded-2xl bg-white border border-hairline p-6">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-2xl font-bold text-forest">Priya</h3>
+                <span class="rounded-full bg-amberSoft text-[#8A6200] border border-amberGuard/40 px-3 py-1 text-xs font-mono font-semibold">Buyer · Finance Manager</span>
+              </div>
+              <p class="mt-2 text-sm text-muted">
+                Owns vendor payouts, GSTR-2B ITC reconciliation, and tool spend approval.
+              </p>
+              <ul class="mt-4 space-y-1.5 text-sm text-muted list-disc pl-5">
+                <li>Will not approve full automation if silent wrong-total overpayments can slip through</li>
+                <li>Needs an audit log showing who checked each bill, what changed, and how long review took</li>
+                <li>Evaluates tools on net monthly savings after review time and error risk</li>
+              </ul>
+            </article>
           </div>
         </div>
+      </section>
 
-        <p class="mt-3 text-muted text-sm sm:text-base max-w-3xl">
-          Test three pre-loaded synthetic smoke-test invoices with zero API calls, or upload your own PDF/JPG/PNG bill to call the live <code class="font-mono text-sm">/api/extract</code> Vercel serverless function.
-        </p>
+      <!-- CHAPTER 2: THE DECISION + PLAYABLE DEMO -->
+      <section id="decision" class="border-b border-hairline py-16 sm:py-20">
+        <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 2 · The Core Decision</p>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-3xl">
+            Human checks every total; model handles the other four fields
+          </h2>
+          <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
+            In accounts payable, field errors are not equal. Checking one flagged field takes ~25s (~₹1.74 at ₹250/hr, assumption), whereas letting a single wrong grand total slip into payout can cost ₹2,500+ in rework, vendor disputes, or overpayment (assumption). Instead of chasing risky 100% straight-through automation in v1, BillFlow AI defaults to <strong>Policy D</strong>: auto-fill all 5 header fields, flag any low/medium-confidence field, and <strong>always flag <code class="font-mono text-sm">total_amount</code> for human sign-off</strong>.
+          </p>
 
-        <div class="mt-6 grid lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-7 flex flex-wrap gap-2 items-center" id="sample-buttons"></div>
+          <!-- Playable Demo Header -->
+          <div class="mt-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-forest">Try the Review Queue Live</h3>
+              <p class="mt-1 text-sm text-muted">
+                Toggle Policies A–D on three pre-loaded synthetic bills, or upload your own PDF/JPG/PNG to call the live <code class="font-mono text-xs">/api/extract</code> endpoint.
+              </p>
+            </div>
 
-          <div class="lg:col-span-5">
-            <label for="live-upload-input" id="upload-dropzone" class="flex items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sage/40 bg-sageSoft/40 hover:bg-sageSoft/70 px-4 py-3 cursor-pointer transition text-center">
-              <svg class="w-5 h-5 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-              </svg>
-              <span class="text-xs sm:text-sm font-semibold text-forest">
-                Upload Your Own Invoice <span class="font-normal text-muted">(PDF/JPG/PNG, max 4 MB)</span>
-              </span>
-              <input id="live-upload-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr-only" />
-            </label>
-            <p class="mt-2 text-[11px] font-mono text-muted text-center">
-              Don't upload bills with personal data. Files are processed in memory by this app to extract fields and are not stored.
+            <div class="flex flex-wrap items-center gap-1 rounded-full bg-white border border-hairline p-1" role="group" aria-label="Routing policy toggle">
+              <button data-policy="A" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy A</button>
+              <button data-policy="B" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy B</button>
+              <button data-policy="C" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy C</button>
+              <button data-policy="D" class="policy-btn rounded-full px-3.5 py-1.5 text-xs font-mono font-semibold transition">Policy D</button>
+            </div>
+          </div>
+
+          <div class="mt-5 grid lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7 flex flex-wrap gap-2 items-center" id="sample-buttons"></div>
+
+            <div class="lg:col-span-5">
+              <label for="live-upload-input" id="upload-dropzone" class="flex items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sage/40 bg-sageSoft/40 hover:bg-sageSoft/70 px-4 py-3 cursor-pointer transition text-center">
+                <svg class="w-5 h-5 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+                <span class="text-xs sm:text-sm font-semibold text-forest">
+                  Upload Your Own Invoice <span class="font-normal text-muted">(PDF/JPG/PNG, max 4 MB)</span>
+                </span>
+                <input id="live-upload-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr-only" />
+              </label>
+              <p class="mt-2 text-[11px] font-mono text-muted text-center">
+                Don't upload bills with personal data. Files are processed in memory by this app to extract fields and are not stored.
+              </p>
+            </div>
+          </div>
+
+          <div id="upload-status" class="hidden mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm font-mono"></div>
+
+          <!-- Side-by-Side Workspace -->
+          <div class="mt-5 grid lg:grid-cols-12 gap-6 rounded-3xl bg-white border border-hairline p-5 sm:p-7">
+            <div class="lg:col-span-6 invoice-paper rounded-2xl border border-hairline p-5 sm:p-6 flex flex-col justify-between min-h-[340px]">
+              <div>
+                <div class="flex items-center justify-between text-xs font-mono text-muted border-b border-hairline pb-3">
+                  <span id="doc-filename" class="font-semibold text-forest">inv01.pdf</span>
+                  <span id="doc-model" class="rounded bg-sageSoft text-sage px-2 py-0.5 font-semibold">gemini-3.8-flash</span>
+                </div>
+                <div id="doc-preview-container" class="mt-4"></div>
+              </div>
+              <div class="mt-6 pt-3 border-t border-dashed border-hairline flex items-center justify-between text-xs font-mono text-muted">
+                <span id="doc-type-label">Clean GST Bill · PDF</span>
+                <span>Review Timer: <strong id="review-timer" class="text-forest tabular-nums">0.0s</strong></span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+                  <h3 class="text-xl font-bold text-forest">Extracted Fields</h3>
+                  <span id="flagged-counter" class="text-xs font-mono font-semibold rounded-full bg-amberSoft text-[#8A6200] border border-amberGuard/50 px-3 py-1"></span>
+                </div>
+                <div id="fields-form" class="mt-4 space-y-3"></div>
+
+                <div class="mt-5 pt-4 border-t border-hairline">
+                  <h4 class="font-mono text-xs uppercase tracking-wider text-muted font-bold mb-2">
+                    Line Items <span class="font-normal normal-case">(v1 display-only · excluded from 5-field score)</span>
+                  </h4>
+                  <div class="overflow-x-auto rounded-xl border border-hairline">
+                    <table class="w-full text-left text-xs font-mono">
+                      <thead class="bg-alabaster text-muted border-b border-hairline">
+                        <tr>
+                          <th class="py-2 px-2.5">SN</th>
+                          <th class="py-2 px-2.5">Item</th>
+                          <th class="py-2 px-2.5 text-right">Qty</th>
+                          <th class="py-2 px-2.5 text-right">Price</th>
+                          <th class="py-2 px-2.5 text-right">Amt</th>
+                        </tr>
+                      </thead>
+                      <tbody id="line-items-body" class="divide-y divide-hairline"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-hairline">
+                <div class="grid grid-cols-2 gap-3">
+                  <button id="btn-approve" type="button" class="rounded-xl bg-forest text-white font-semibold py-3 px-4 text-sm hover:bg-forestMid transition">
+                    Approve
+                  </button>
+                  <button id="btn-save" type="button" class="rounded-xl border border-forest text-forest font-semibold py-3 px-4 text-sm hover:bg-forest/5 transition">
+                    Save corrections
+                  </button>
+                </div>
+                <p id="review-feedback" class="mt-3 text-xs font-mono text-sage min-h-[1.25rem]"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Review Log Table -->
+          <div class="mt-5 rounded-2xl bg-white border border-hairline p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-lg font-bold text-forest">In-Page Review Log <span class="font-mono text-xs font-normal text-muted">(review_log.csv preview)</span></h3>
+              <button id="btn-clear-log" type="button" class="text-xs font-mono text-muted underline hover:text-forest">Reset log</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[540px] text-left text-xs font-mono">
+                <thead class="text-muted border-b border-hairline">
+                  <tr>
+                    <th class="py-2 pr-3">doc_id</th>
+                    <th class="py-2 pr-3">policy</th>
+                    <th class="py-2 pr-3">action</th>
+                    <th class="py-2 pr-3">time_spent_sec</th>
+                    <th class="py-2 pr-3">fields_edited</th>
+                    <th class="py-2">status</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-log-body" class="divide-y divide-hairline/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3: THE EVIDENCE -->
+      <section class="border-b border-hairline py-16 sm:py-20">
+        <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 3 · The Evidence</p>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
+            98.3% on mild/medium scans, cliff-edge failure on heavy scans
+          </h2>
+          <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl leading-relaxed">
+            To test where model confidence actually breaks, I took <strong>12 base synthetic invoices</strong> (5 with a field deliberately omitted) and degraded each across <strong>3 quality levels</strong> (<strong>12 base invoices × 3 quality levels = 36 test runs</strong>, using <code class="font-mono text-sm">degrade.py</code> and <code class="font-mono text-sm">run_stress.py</code> on <code class="font-mono text-sm">gemini-3.8-flash</code> with <code class="font-mono text-sm">gemini-3.5-flash-lite</code> fallback). These are 36 degraded variants of 12 base bills, not 36 independent real-world invoices.
+          </p>
+
+          <!-- Stress Test Severity Breakdown -->
+          <div class="mt-8 overflow-x-auto rounded-2xl border border-hairline bg-white">
+            <table class="w-full min-w-[520px] text-left text-sm">
+              <thead class="bg-forest text-white font-mono text-xs uppercase">
+                <tr>
+                  <th class="py-3 px-3.5">Quality Level (12 base × 3 levels)</th>
+                  <th class="py-3 px-3 text-center">Runs</th>
+                  <th class="py-3 px-3 text-center">Correct Fields</th>
+                  <th class="py-3 px-3 text-center">Accuracy</th>
+                  <th class="py-3 px-3 text-center">Wrong Totals</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline tabular-nums font-mono text-[13px]">
+                <tr>
+                  <td class="py-3 px-3.5 font-sans font-bold text-forest">Mild (light blur / skew)</td>
+                  <td class="py-3 px-3 text-center">12</td>
+                  <td class="py-3 px-3 text-center">59/60</td>
+                  <td class="py-3 px-3 text-center cell-green">98.3%</td>
+                  <td class="py-3 px-3 text-center cell-green">0</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-sans font-bold text-forest">Medium (phone photo noise)</td>
+                  <td class="py-3 px-3 text-center">12</td>
+                  <td class="py-3 px-3 text-center">59/60</td>
+                  <td class="py-3 px-3 text-center cell-green">98.3%</td>
+                  <td class="py-3 px-3 text-center cell-green">0</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-sans font-bold text-forest">Heavy (severe blur / compression)</td>
+                  <td class="py-3 px-3 text-center">12</td>
+                  <td class="py-3 px-3 text-center">16/60</td>
+                  <td class="py-3 px-3 text-center cell-red">26.7%</td>
+                  <td class="py-3 px-3 text-center cell-red">6</td>
+                </tr>
+                <tr class="bg-alabaster font-bold">
+                  <td class="py-3 px-3.5 font-sans text-forest">All 36 Stress-Tested Synthetic Runs</td>
+                  <td class="py-3 px-3 text-center">36</td>
+                  <td class="py-3 px-3 text-center">134/180</td>
+                  <td class="py-3 px-3 text-center cell-amber">74.4%</td>
+                  <td class="py-3 px-3 text-center cell-red">6</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Policy Scorecard -->
+          <h3 class="mt-10 text-2xl font-bold text-forest">Routing Policy Comparison (12 base invoices × 3 quality levels)</h3>
+          <div class="mt-4 overflow-x-auto rounded-2xl border border-hairline bg-white">
+            <table class="w-full min-w-[620px] text-left text-sm">
+              <thead class="bg-forest text-white font-mono text-[11px] uppercase">
+                <tr>
+                  <th class="py-3 px-3">Policy</th>
+                  <th class="py-3 px-3">Flagging Rule</th>
+                  <th class="py-3 px-2.5 text-center">Doc STR</th>
+                  <th class="py-3 px-2.5 text-center">Field Leaks</th>
+                  <th class="py-3 px-2.5 text-center">Unchecked Wrong Totals</th>
+                  <th class="py-3 px-2.5 text-center">Fields/Doc</th>
+                  <th class="py-3 px-2.5 text-center">Workload Cut</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline tabular-nums font-mono text-[12px]">
+                <tr>
+                  <td class="py-3 px-3 font-sans font-bold text-forest">Policy A</td>
+                  <td class="py-3 px-3 font-sans text-muted">Review all 5 fields</td>
+                  <td class="py-3 px-2.5 text-center cell-red">0.0%</td>
+                  <td class="py-3 px-2.5 text-center cell-green">0/180</td>
+                  <td class="py-3 px-2.5 text-center cell-green">0/36</td>
+                  <td class="py-3 px-2.5 text-center">5.00</td>
+                  <td class="py-3 px-2.5 text-center cell-red">0.0%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-sans font-bold text-forest">Policy B</td>
+                  <td class="py-3 px-3 font-sans text-muted">Low confidence only</td>
+                  <td class="py-3 px-2.5 text-center cell-green">66.7%</td>
+                  <td class="py-3 px-2.5 text-center cell-red">24/180</td>
+                  <td class="py-3 px-2.5 text-center cell-red">3/36 (8.3%)</td>
+                  <td class="py-3 px-2.5 text-center">0.83</td>
+                  <td class="py-3 px-2.5 text-center cell-green">83.3%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-sans font-bold text-forest">Policy C</td>
+                  <td class="py-3 px-3 font-sans text-muted">Low + Med confidence</td>
+                  <td class="py-3 px-2.5 text-center cell-green">55.6%</td>
+                  <td class="py-3 px-2.5 text-center cell-amber">13/180</td>
+                  <td class="py-3 px-2.5 text-center cell-red">2/36 (5.6%)</td>
+                  <td class="py-3 px-2.5 text-center">1.14</td>
+                  <td class="py-3 px-2.5 text-center cell-green">77.2%</td>
+                </tr>
+                <tr class="bg-amberSoft/40">
+                  <td class="py-3 px-3 font-sans font-bold text-forest">Policy D ★</td>
+                  <td class="py-3 px-3 font-sans text-ink font-medium">Low + Med + always total_amount</td>
+                  <td class="py-3 px-2.5 text-center cell-amber">0.0%</td>
+                  <td class="py-3 px-2.5 text-center cell-amber">11/180</td>
+                  <td class="py-3 px-2.5 text-center cell-green">0/36*</td>
+                  <td class="py-3 px-2.5 text-center font-bold">2.00</td>
+                  <td class="py-3 px-2.5 text-center cell-green">60.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-xs text-muted font-mono leading-relaxed">
+            *Policy D routes 100% of <code class="font-mono">total_amount</code> values to a human, so 0/36 wrong totals pass unchecked—final error prevention assumes the human reviewer catches flagged mistakes (real-world human catch rate is unmeasured). All 6 wrong totals occurred on heavy-degradation runs (Policy C leaked 2/12 heavy runs; Policy B leaked 3/12).
+          </p>
+
+          <!-- Clean-set schema bug callout -->
+          <div class="mt-6 rounded-2xl bg-amberSoft border-l-[6px] border-amberGuard p-6">
+            <div class="font-mono text-xs uppercase tracking-wider font-bold text-[#8A6200]">Bonus Finding on the 12 Clean Base Docs</div>
+            <h3 class="mt-1 text-xl font-bold text-forest">
+              Conflating absent fields with low confidence false-flagged 41.7% (5/12) of clean synthetic bills.
+            </h3>
+            <p class="mt-2 text-sm text-ink/90 leading-relaxed">
+              That 41.7% rate reflects the test set's design (5 of 12 base invoices had a field removed on purpose), not a real-world base rate. When a cash memo legitimately had no GSTIN, the model correctly returned <code class="font-mono bg-white/80 px-1 rounded">null</code>—but marked confidence <code class="font-mono bg-white/80 px-1 rounded">low</code>, sending a valid bill to review.
             </p>
           </div>
         </div>
+      </section>
 
-        <div id="upload-status" class="hidden mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm font-mono"></div>
+      <!-- CHAPTER 4: TRADE-OFFS (DECISION LOG + ROI SIMULATOR) -->
+      <section id="tradeoffs" class="border-b border-hairline py-16 sm:py-20">
+        <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 4 · Trade-Offs &amp; Unit Economics</p>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
+            Every safety guardrail has a real operational cost
+          </h2>
 
-        <!-- Side-by-Side Workspace -->
-        <div class="mt-5 grid lg:grid-cols-12 gap-6 rounded-3xl bg-white border border-hairline p-5 sm:p-7">
-          <div class="lg:col-span-6 invoice-paper rounded-2xl border border-hairline p-5 sm:p-6 flex flex-col justify-between min-h-[340px]">
-            <div>
-              <div class="flex items-center justify-between text-xs font-mono text-muted border-b border-hairline pb-3">
-                <span id="doc-filename" class="font-semibold text-forest">inv01.pdf</span>
-                <span id="doc-model" class="rounded bg-sageSoft text-sage px-2 py-0.5 font-semibold">gemini-3.8-flash</span>
+          <!-- Decision Log -->
+          <div class="mt-8 grid md:grid-cols-3 gap-4">
+            <article class="rounded-2xl bg-white border border-hairline p-5 flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-[11px] uppercase font-bold text-sage">Decision 1 · Schema</div>
+                <h3 class="mt-1 text-lg font-bold text-forest">Separate absent from uncertain</h3>
+                <p class="mt-2 text-xs text-muted leading-relaxed">
+                  Split <code class="font-mono">presence_status</code> (<code class="font-mono">present / absent / unreadable</code>) from <code class="font-mono">confidence</code> so non-GST cash memos stop triggering false alerts.
+                </p>
               </div>
-              <div id="doc-preview-container" class="mt-4"></div>
-            </div>
-            <div class="mt-6 pt-3 border-t border-dashed border-hairline flex items-center justify-between text-xs font-mono text-muted">
-              <span id="doc-type-label">Clean GST Bill · PDF</span>
-              <span>Review Timer: <strong id="review-timer" class="text-forest tabular-nums">0.0s</strong></span>
-            </div>
+              <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+                <strong class="font-mono text-[#8A6200]">What it costs:</strong> More complex Pydantic schema, prompt tuning, and two UI states ("blank by design" vs. "needs review") that clerks must learn.
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-white border border-hairline p-5 flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-[11px] uppercase font-bold text-sage">Decision 2 · Routing</div>
+                <h3 class="mt-1 text-lg font-bold text-forest">Mandatory total check (Policy D)</h3>
+                <p class="mt-2 text-xs text-muted leading-relaxed">
+                  Always highlight <code class="font-mono">total_amount</code> for human verification rather than trusting model confidence on noisy bills.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+                <strong class="font-mono text-[#8A6200]">What it costs:</strong> Locks v1 document-level straight-through rate at 0.0% and adds +0.86 fields/doc of review work over Policy C (2.00 vs. 1.14).
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-white border border-hairline p-5 flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-[11px] uppercase font-bold text-sage">Decision 3 · Intake (v2)</div>
+                <h3 class="mt-1 text-lg font-bold text-forest">Quality gating before extraction</h3>
+                <p class="mt-2 text-xs text-muted leading-relaxed">
+                  Reject severely blurred or over-compressed photos upfront (where accuracy crashed from 98.3% to 26.7%) before calling the LLM.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+                <strong class="font-mono text-[#8A6200]">What it costs:</strong> Adds upload friction—field staff have to re-shoot bills, and a strict blur threshold risks false-rejecting readable thermal receipts.
+              </div>
+            </article>
           </div>
 
-          <div class="lg:col-span-6 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
-                <h3 class="text-xl font-bold text-forest">Extracted Fields</h3>
-                <span id="flagged-counter" class="text-xs font-mono font-semibold rounded-full bg-amberSoft text-[#8A6200] border border-amberGuard/50 px-3 py-1"></span>
+          <!-- Interactive ROI Calculator -->
+          <div id="roi" class="mt-10 rounded-3xl bg-forest text-white p-6 sm:p-9">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/15">
+              <div>
+                <h3 class="text-2xl font-bold text-white">Unit Economics &amp; Heavy-Scan Sensitivity</h3>
+                <p class="text-sm text-emerald-100/80 mt-0.5">Fixed tool cost (assumption): ₹1,000/mo · API cost (assumption): ₹1/invoice</p>
               </div>
-              <div id="fields-form" class="mt-4 space-y-3"></div>
-
-              <div class="mt-5 pt-4 border-t border-hairline">
-                <h4 class="font-mono text-xs uppercase tracking-wider text-muted font-bold mb-2">
-                  Line Items <span class="font-normal normal-case">(v1 display-only · excluded from 5-field score)</span>
-                </h4>
-                <div class="overflow-x-auto rounded-xl border border-hairline">
-                  <table class="w-full text-left text-xs font-mono">
-                    <thead class="bg-alabaster text-muted border-b border-hairline">
-                      <tr>
-                        <th class="py-2 px-2.5">SN</th>
-                        <th class="py-2 px-2.5">Item</th>
-                        <th class="py-2 px-2.5 text-right">Qty</th>
-                        <th class="py-2 px-2.5 text-right">Price</th>
-                        <th class="py-2 px-2.5 text-right">Amt</th>
-                      </tr>
-                    </thead>
-                    <tbody id="line-items-body" class="divide-y divide-hairline"></tbody>
-                  </table>
-                </div>
+              <div class="flex items-center gap-1 rounded-full bg-white/10 p-1" role="group" aria-label="Simulator policy toggle">
+                <button data-sim-policy="D" class="sim-policy-btn rounded-full px-4 py-1.5 text-xs font-mono font-bold transition">Policy D</button>
+                <button data-sim-policy="C" class="sim-policy-btn rounded-full px-4 py-1.5 text-xs font-mono font-bold transition">Policy C</button>
               </div>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-hairline">
-              <div class="grid grid-cols-2 gap-3">
-                <button id="btn-approve" type="button" class="rounded-xl bg-forest text-white font-semibold py-3 px-4 text-sm hover:bg-forestMid transition">
-                  Approve
-                </button>
-                <button id="btn-save" type="button" class="rounded-xl border border-forest text-forest font-semibold py-3 px-4 text-sm hover:bg-forest/5 transition">
-                  Save corrections
-                </button>
+            <div class="mt-6 grid md:grid-cols-2 gap-x-8 gap-y-5">
+              <div>
+                <label class="flex justify-between text-sm text-emerald-50" for="sl-vol">
+                  <span>Monthly invoice volume</span>
+                  <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-vol">500</span>
+                </label>
+                <input id="sl-vol" type="range" min="100" max="5000" step="100" value="500" class="mt-2 w-full" />
               </div>
-              <p id="review-feedback" class="mt-3 text-xs font-mono text-sage min-h-[1.25rem]"></p>
+
+              <div>
+                <label class="flex justify-between text-sm text-emerald-50" for="sl-manual">
+                  <span>Manual entry time (sec, assumption)</span>
+                  <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-manual">360s</span>
+                </label>
+                <input id="sl-manual" type="range" min="60" max="900" step="30" value="360" class="mt-2 w-full" />
+              </div>
+
+              <div>
+                <label class="flex justify-between text-sm text-emerald-50" for="sl-rate">
+                  <span>Clerk hourly rate (₹, assumption)</span>
+                  <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-rate">₹250</span>
+                </label>
+                <input id="sl-rate" type="range" min="100" max="800" step="25" value="250" class="mt-2 w-full" />
+              </div>
+
+              <div>
+                <label class="flex justify-between text-sm text-emerald-50" for="sl-penalty">
+                  <span>Wrong-total penalty (₹, assumption)</span>
+                  <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-penalty">₹2,500</span>
+                </label>
+                <input id="sl-penalty" type="range" min="500" max="15000" step="500" value="2500" class="mt-2 w-full" />
+              </div>
+
+              <div>
+                <label class="flex justify-between text-sm text-emerald-50" for="sl-rev">
+                  <span>Review time per flagged field (sec, assumption)</span>
+                  <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-rev">25s</span>
+                </label>
+                <input id="sl-rev" type="range" min="10" max="120" step="5" value="25" class="mt-2 w-full" />
+              </div>
+
+              <div>
+                <label class="flex justify-between text-sm text-emerald-50" for="sl-heavy">
+                  <span>Heavy-blur scan share (%, assumption)</span>
+                  <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-heavy">15%</span>
+                </label>
+                <input id="sl-heavy" type="range" min="0" max="50" step="5" value="15" class="mt-2 w-full" />
+              </div>
             </div>
+
+            <div class="mt-8 pt-6 border-t border-white/15 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-[11px] font-mono uppercase text-emerald-100/75">Manual Monthly Cost</div>
+                <div id="kpi-manual" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-white">₹12,500</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-[11px] font-mono uppercase text-emerald-100/75">AI + Review + Risk Cost</div>
+                <div id="kpi-ai" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-amberGuard">₹3,236</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-[11px] font-mono uppercase text-emerald-100/75">Net Monthly Savings</div>
+                <div id="kpi-savings" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-emerald-300">₹9,264</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-[11px] font-mono uppercase text-emerald-100/75">Break-Even Volume</div>
+                <div id="kpi-breakeven" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-white">49 docs/mo</div>
+              </div>
+            </div>
+
+            <p class="mt-5 text-xs text-emerald-100/75 leading-relaxed">
+              How the heavy-scan slider works: all 6 wrong totals in our stress test happened on heavy-blur runs, where Policy C leaked 2/12 (16.7%) unchecked. Policy C's expected leak rate scales as <code class="font-mono">heavy_share × (2/12)</code> (so 33% reproduces our 2/36 test mix; drag it to 0% to see where Policy C finally beats Policy D). Policy D uses 2.00 fields/doc and assumes the human reviewer catches flagged totals.
+            </p>
           </div>
         </div>
+      </section>
 
-        <!-- Mini Review Log Table -->
-        <div class="mt-5 rounded-2xl bg-white border border-hairline p-5">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 class="text-lg font-bold text-forest">In-Page Review Log <span class="font-mono text-xs font-normal text-muted">(review_log.csv preview)</span></h3>
-            <button id="btn-clear-log" type="button" class="text-xs font-mono text-muted underline hover:text-forest">Reset log</button>
+      <!-- CHAPTER 5: WHAT'S NEXT -->
+      <section class="border-b border-hairline py-16 sm:py-20">
+        <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 5 · What's Next</p>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
+            Metrics, 3-step v2 roadmap &amp; known limits
+          </h2>
+
+          <!-- v1 Primary vs v2 North Star -->
+          <div class="mt-7 grid md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-forest text-white p-6">
+              <div class="font-mono text-xs uppercase tracking-wider text-amberGuard font-bold">v1 Primary Metric (Launch)</div>
+              <h3 class="mt-1 text-2xl font-extrabold">Field Workload Reduction</h3>
+              <p class="mt-1.5 text-sm text-emerald-50/90">
+                <strong>60.0%</strong> on the stress-tested synthetic set (2.00 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally holds doc-level STR at 0%.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-sage text-white p-6">
+              <div class="font-mono text-xs uppercase tracking-wider text-emerald-100 font-bold">v2 North Star Metric</div>
+              <h3 class="mt-1 text-2xl font-extrabold">Document-Level STR</h3>
+              <p class="mt-1.5 text-sm text-emerald-50/95">
+                % of invoices requiring zero human review—unlocked in v2 for bills &lt;₹5,000 only after quality gating, arithmetic verification, and duplicate checks ship.
+              </p>
+            </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[540px] text-left text-xs font-mono">
-              <thead class="text-muted border-b border-hairline">
+
+          <p class="mt-6 font-mono text-xs uppercase tracking-wider text-muted font-bold">Proposed Production Targets</p>
+          <div class="mt-2.5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-white border border-hairline p-4">
+              <div class="font-mono text-xs font-bold text-sage">Proposed Target 1</div>
+              <div class="mt-1 font-display font-bold text-lg text-forest">0.0%</div>
+              <p class="text-xs text-muted mt-0.5">Unchecked Wrong Totals</p>
+            </div>
+            <div class="rounded-2xl bg-white border border-hairline p-4">
+              <div class="font-mono text-xs font-bold text-sage">Proposed Target 2</div>
+              <div class="mt-1 font-display font-bold text-lg text-forest">&lt; 2.0%</div>
+              <p class="text-xs text-muted mt-0.5">Hallucination Rate</p>
+            </div>
+            <div class="rounded-2xl bg-white border border-hairline p-4">
+              <div class="font-mono text-xs font-bold text-sage">Proposed Target 3</div>
+              <div class="mt-1 font-display font-bold text-lg text-forest">&ge; 98.0%</div>
+              <p class="text-xs text-muted mt-0.5">High-Confidence Precision</p>
+            </div>
+            <div class="rounded-2xl bg-white border border-hairline p-4">
+              <div class="font-mono text-xs font-bold text-sage">Proposed Target 4</div>
+              <div class="mt-1 font-display font-bold text-lg text-forest">&ge; 99.5%</div>
+              <p class="text-xs text-muted mt-0.5">Batch Completion Rate</p>
+            </div>
+          </div>
+
+          <!-- Lean 3-Line v2 Roadmap -->
+          <div class="mt-8 rounded-2xl bg-white border border-hairline p-6">
+            <h3 class="text-xl font-bold text-forest">v2 Roadmap (Not Built Yet)</h3>
+            <ol class="mt-3 space-y-2 text-sm text-ink list-decimal pl-5">
+              <li><strong>Decouple <code class="font-mono text-xs">presence_status</code> from <code class="font-mono text-xs">confidence</code></strong> so legitimately blank fields (like GSTIN on cash memos) stop false-flagging clean bills.</li>
+              <li><strong>Add pre-extraction blur/quality gating</strong> so unreadable phone photos trigger an instant retake prompt instead of overconfident LLM guesses.</li>
+              <li><strong>Unlock straight-through approval for &lt;₹5,000 bills</strong> once line-item arithmetic checks, duplicate invoice detection, and a persistent audit database ship.</li>
+            </ol>
+          </div>
+
+          <!-- What I Didn't Test -->
+          <div class="mt-6 rounded-2xl bg-white border border-hairline p-6">
+            <h3 class="text-xl font-bold text-forest">What I Didn't Test (Known Limits)</h3>
+            <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc pl-5">
+              <li><strong>No large corpus of real scans yet:</strong> Current evidence is 12 base synthetic invoices × 3 quality levels (36 runs); a separate redacted real-bill set is next.</li>
+              <li><strong>No real-clerk timing yet:</strong> The 360s manual baseline and 25s review time are assumptions until replaced by informal timing runs with 2–3 clerks.</li>
+              <li><strong>Human reviewer catch rate is assumed:</strong> Policy D guarantees 100% of totals are shown to a reviewer, not that fatigued clerks catch 100% of errors.</li>
+              <li><strong>No line-item scoring or load testing:</strong> Line items are display-only in v1; live endpoint safety is scoped for a portfolio demo (4 MB cap, magic-byte MIME check, lightweight IP limiter, and API spend cap).</li>
+            </ul>
+          </div>
+
+          <!-- Recommendation Card -->
+          <div class="mt-8 rounded-3xl bg-amberGuard text-forest p-7 sm:p-10">
+            <p class="font-mono text-xs uppercase tracking-widest font-bold">The Takeaway</p>
+            <h3 class="mt-2 text-2xl sm:text-4xl font-extrabold max-w-2xl leading-tight">
+              Ship assisted entry first; earn zero-touch automation with quality gates.
+            </h3>
+            <p class="mt-3 text-sm sm:text-base font-medium max-w-3xl text-forest/90">
+              Let the model cut 60.0% of typing while a person signs off on every total. Once blur gating, absent-vs-uncertain tagging, and clerk timing data are in place, graduate low-value clean bills to Policy C.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: PRODUCT REQUIREMENTS DOCUMENT (PRD)               -->
+  <!-- ========================================================= -->
+  <div id="view-prd" role="tabpanel" class="hidden">
+    <!-- PRD Header Banner -->
+    <header class="bg-forest text-white border-b-[8px] border-amberGuard">
+      <div class="max-w-[1000px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-emerald-100/90 tracking-wide">
+          <span class="rounded-full bg-amberGuard/20 text-amberGuard border border-amberGuard/40 px-2.5 py-0.5 font-bold">PRD · v1.2</span>
+          <span>Status: Working Prototype</span>
+          <span aria-hidden="true">·</span>
+          <span>Owner: Shishir Singh</span>
+          <span aria-hidden="true">·</span>
+          <span>Target: Indian SMB AP</span>
+        </div>
+
+        <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-[1.08] max-w-3xl">
+          BillFlow AI — Product Requirements Document
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg text-emerald-50/90 max-w-2xl leading-relaxed">
+          Assisted GST invoice extraction and confidence-routed human review queue designed around asymmetric accounts payable error costs.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-open-study
+            class="inline-flex items-center gap-2 rounded-full bg-amberGuard text-forest font-bold px-5 py-2.5 text-sm hover:brightness-105 transition"
+          >
+            Back to Live Prototype
+          </button>
+          <a
+            href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full border border-white/30 text-white font-semibold px-5 py-2.5 text-sm hover:bg-white/10 transition"
+          >
+            Open Google Doc ↗
+          </a>
+        </div>
+
+        <!-- In-PRD Quick Jump Pills -->
+        <div class="mt-8 pt-6 border-t border-white/15 flex flex-wrap gap-2 text-xs font-mono">
+          <a href="#prd-summary" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">1. Summary</a>
+          <a href="#prd-users" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">2. Problem &amp; Users</a>
+          <a href="#prd-scope" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">3. Scope</a>
+          <a href="#prd-reqs" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">4. Functional &amp; Safety Specs</a>
+          <a href="#prd-eval" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">5. Stress-Test Data</a>
+          <a href="#prd-decisions" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">6. Decision Log</a>
+          <a href="#prd-metrics" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">7. Metrics &amp; v2</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-[1000px] mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-10">
+      <!-- 1. EXECUTIVE SUMMARY -->
+      <section id="prd-summary" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 01 · Executive Summary</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Product Thesis &amp; Motivation</h2>
+        <p class="mt-3 text-sm sm:text-base text-muted leading-relaxed">
+          <strong>Core Thesis:</strong> Let the model do the typing; keep a person on every total. Indian SMBs and government/public-sector offices receive supplier invoices as mixed digital PDFs, paper scans, and skewed smartphone photos. Pure manual entry wastes clerk hours, while naive "zero-touch" AI leaks silent grand-total errors on degraded scans. BillFlow AI v1 pre-fills 5 header fields via Gemini structured output and enforces mandatory human sign-off on <code class="font-mono text-xs bg-alabaster px-1.5 py-0.5 rounded border border-hairline">total_amount</code> alongside low/medium-confidence fields (Policy D).
+        </p>
+        <div class="mt-5 rounded-2xl bg-sageSoft/60 border border-sage/25 p-5 text-sm text-ink leading-relaxed">
+          <strong class="font-mono text-xs uppercase tracking-wider text-sage block mb-1">Context &amp; Origin</strong>
+          Motivated by hands-on observation during a summer engineering internship at <strong>Indian Railways</strong> (cross-department inventory &amp; document reconciliation) and recurring bill/voucher entry workflows inside a <strong>government organization</strong>. In both settings, audit compliance makes silent payment-amount mistakes unacceptable, making human-verified assisted entry the only viable v1 wedge.
+        </div>
+      </section>
+
+      <!-- 2. PROBLEM & PROTO-PERSONAS -->
+      <section id="prd-users" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 02 · Problem &amp; Target Users</p>
+            <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Proto-Personas (Illustrative)</h2>
+          </div>
+          <span class="rounded-full bg-alabaster border border-hairline px-3 py-1 text-xs font-mono text-muted">Assumed volumes until n=2–3 clerk study</span>
+        </div>
+
+        <div class="mt-5 overflow-x-auto rounded-2xl border border-hairline">
+          <table class="w-full min-w-[560px] text-left text-sm">
+            <thead class="bg-forest text-white font-mono text-xs uppercase">
+              <tr>
+                <th class="py-3 px-4">Role</th>
+                <th class="py-3 px-4">Profile</th>
+                <th class="py-3 px-4">Primary Pain</th>
+                <th class="py-3 px-4">Success Criterion</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline text-xs sm:text-sm">
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-forest">Ramesh<br /><span class="font-mono text-[11px] font-normal text-sage">Primary User · AP Clerk</span></td>
+                <td class="py-3.5 px-4 text-muted">Processes 50–100 supplier/courier/utility bills daily (assumed).</td>
+                <td class="py-3.5 px-4 text-muted">Re-typing 15-char GSTINs, normalizing mixed Indian dates, squinting at blurry WhatsApp photos.</td>
+                <td class="py-3.5 px-4 text-ink">Clears daily queue faster with flagged fields highlighted inline.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-forest">Priya<br /><span class="font-mono text-[11px] font-normal text-[#8A6200]">Buyer · Finance Manager</span></td>
+                <td class="py-3.5 px-4 text-muted">Owns payouts, GSTR-2B ITC reconciliation, and software budget.</td>
+                <td class="py-3.5 px-4 text-muted">Fear of silent overpayments and lack of audit trail for human edits.</td>
+                <td class="py-3.5 px-4 text-ink">0% unchecked wrong totals + positive net monthly ROI.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. SCOPE -->
+      <section id="prd-scope" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 03 · Scope Boundaries</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">v1 Shipped Prototype vs. v2 Non-Goals</h2>
+
+        <div class="mt-5 grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-sageSoft/40 border border-sage/25 p-5">
+            <h3 class="text-lg font-bold text-forest">In Scope (v1 — Built &amp; Live)</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink list-disc pl-5">
+              <li>5-field structured extraction (<code class="font-mono text-xs">vendor_name</code>, <code class="font-mono text-xs">gstin</code>, <code class="font-mono text-xs">invoice_number</code>, <code class="font-mono text-xs">invoice_date</code>, <code class="font-mono text-xs">total_amount</code>) with per-field confidence (<code class="font-mono text-xs">high / medium / low</code>).</li>
+              <li>Display-only line-item extraction (<code class="font-mono text-xs">SN / Item / Qty / Price / Amt</code>) for reviewer visual context.</li>
+              <li>Automatic Gemini fallback (<code class="font-mono text-xs">gemini-3.8-flash</code> → <code class="font-mono text-xs">gemini-3.5-flash-lite</code>).</li>
+              <li>Interactive Policy A–D review queue with live file upload, edit tracking, and review timer.</li>
+              <li>Hardened <code class="font-mono text-xs">/api/extract</code> endpoint (4 MB cap, magic-byte MIME check, per-IP rate limit, in-memory processing).</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-alabaster border border-hairline p-5">
+            <h3 class="text-lg font-bold text-forest">Out of Scope for v1 (Deferred to v2)</h3>
+            <ul class="mt-3 space-y-2 text-sm text-muted list-disc pl-5">
+              <li>Zero-touch straight-through approval (requires blur gating + arithmetic verification first).</li>
+              <li>Persistent production database (PostgreSQL) &amp; multi-user RBAC authentication.</li>
+              <li>Direct TallyPrime / Zoho Books ERP push connectors.</li>
+              <li>Automated line-item accuracy scoring and GST rate validation.</li>
+              <li>Duplicate invoice detection and vendor master-list matching.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FUNCTIONAL & SAFETY REQUIREMENTS -->
+      <section id="prd-reqs" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 04 · Functional &amp; Endpoint Specifications</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Extraction Schema, Routing Policies &amp; Guardrails</h2>
+
+        <div class="mt-5 grid md:grid-cols-2 gap-5 text-sm">
+          <div class="rounded-2xl border border-hairline p-5">
+            <div class="font-mono text-xs uppercase font-bold text-sage mb-2">Confidence Routing Rules</div>
+            <ul class="space-y-2 text-muted">
+              <li><strong class="text-forest">Policy A:</strong> Flag all 5 header fields (manual verification baseline).</li>
+              <li><strong class="text-forest">Policy B:</strong> Flag <code class="font-mono text-xs">low</code> confidence fields only.</li>
+              <li><strong class="text-forest">Policy C:</strong> Flag <code class="font-mono text-xs">low</code> + <code class="font-mono text-xs">medium</code> confidence fields.</li>
+              <li><strong class="text-forest">Policy D (v1 Default):</strong> Flag <code class="font-mono text-xs">low</code> + <code class="font-mono text-xs">medium</code> + always flag <code class="font-mono text-xs">total_amount</code>.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-hairline p-5">
+            <div class="font-mono text-xs uppercase font-bold text-sage mb-2">Live API Safety &amp; Privacy (/api/extract)</div>
+            <ul class="space-y-2 text-muted">
+              <li><strong class="text-forest">Payload Limit:</strong> Strict 4 MB server-side cap (<code class="font-mono text-xs">HTTP 413</code>).</li>
+              <li><strong class="text-forest">MIME Verification:</strong> Magic-byte inspection for <code class="font-mono text-xs">PDF</code>, <code class="font-mono text-xs">JPG</code>, <code class="font-mono text-xs">PNG</code> only (<code class="font-mono text-xs">HTTP 400</code> on spoofed/corrupt files).</li>
+              <li><strong class="text-forest">Abuse Control:</strong> Warm-instance per-IP limiter (10 req / 10 min → <code class="font-mono text-xs">HTTP 429</code>) + API billing spend cap.</li>
+              <li><strong class="text-forest">Privacy:</strong> Files are processed strictly in memory and never stored; UI warns users not to upload personal data.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. EVALUATION & STRESS-TEST RESULTS -->
+      <section id="prd-eval" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 05 · Evaluation &amp; Empirical Evidence</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Stress Test: 12 Base Synthetic Invoices × 3 Quality Levels (36 Runs)</h2>
+        <p class="mt-2 text-sm text-muted leading-relaxed">
+          Clean synthetic bills alone showed 0 wrong-total leaks across all policies—exposing workload differences but hiding risk. Degrading all 12 base invoices across mild, medium, and heavy distortion (<code class="font-mono text-xs">degrade.py</code> + <code class="font-mono text-xs">run_stress.py</code>) revealed the true failure mode.
+        </p>
+
+        <div class="mt-5 grid lg:grid-cols-2 gap-5">
+          <div class="overflow-x-auto rounded-2xl border border-hairline">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-forest text-white uppercase">
                 <tr>
-                  <th class="py-2 pr-3">doc_id</th>
-                  <th class="py-2 pr-3">policy</th>
-                  <th class="py-2 pr-3">action</th>
-                  <th class="py-2 pr-3">time_spent_sec</th>
-                  <th class="py-2 pr-3">fields_edited</th>
-                  <th class="py-2">status</th>
+                  <th class="py-2.5 px-3">Severity</th>
+                  <th class="py-2.5 px-2.5 text-center">Correct</th>
+                  <th class="py-2.5 px-2.5 text-center">Acc.</th>
+                  <th class="py-2.5 px-2.5 text-center">Wrong Totals</th>
                 </tr>
               </thead>
-              <tbody id="audit-log-body" class="divide-y divide-hairline/70"></tbody>
+              <tbody class="divide-y divide-hairline tabular-nums">
+                <tr>
+                  <td class="py-2.5 px-3 font-sans font-semibold text-forest">Mild</td>
+                  <td class="py-2.5 px-2.5 text-center">59/60</td>
+                  <td class="py-2.5 px-2.5 text-center cell-green">98.3%</td>
+                  <td class="py-2.5 px-2.5 text-center cell-green">0</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans font-semibold text-forest">Medium</td>
+                  <td class="py-2.5 px-2.5 text-center">59/60</td>
+                  <td class="py-2.5 px-2.5 text-center cell-green">98.3%</td>
+                  <td class="py-2.5 px-2.5 text-center cell-green">0</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans font-semibold text-forest">Heavy</td>
+                  <td class="py-2.5 px-2.5 text-center">16/60</td>
+                  <td class="py-2.5 px-2.5 text-center cell-red">26.7%</td>
+                  <td class="py-2.5 px-2.5 text-center cell-red">6</td>
+                </tr>
+                <tr class="bg-alabaster font-bold">
+                  <td class="py-2.5 px-3 font-sans text-forest">Total (36 runs)</td>
+                  <td class="py-2.5 px-2.5 text-center">134/180</td>
+                  <td class="py-2.5 px-2.5 text-center cell-amber">74.4%</td>
+                  <td class="py-2.5 px-2.5 text-center cell-red">6</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-hairline">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-forest text-white uppercase">
+                <tr>
+                  <th class="py-2.5 px-3">Policy</th>
+                  <th class="py-2.5 px-2 text-center">STR</th>
+                  <th class="py-2.5 px-2 text-center">Total Leaks</th>
+                  <th class="py-2.5 px-2 text-center">Flds/Doc</th>
+                  <th class="py-2.5 px-2 text-center">Cut</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline tabular-nums">
+                <tr>
+                  <td class="py-2.5 px-3 font-sans font-semibold text-forest">Policy A</td>
+                  <td class="py-2.5 px-2 text-center cell-red">0.0%</td>
+                  <td class="py-2.5 px-2 text-center cell-green">0/36</td>
+                  <td class="py-2.5 px-2 text-center">5.00</td>
+                  <td class="py-2.5 px-2 text-center cell-red">0.0%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans font-semibold text-forest">Policy B</td>
+                  <td class="py-2.5 px-2 text-center cell-green">66.7%</td>
+                  <td class="py-2.5 px-2 text-center cell-red">3/36</td>
+                  <td class="py-2.5 px-2 text-center">0.83</td>
+                  <td class="py-2.5 px-2 text-center cell-green">83.3%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans font-semibold text-forest">Policy C</td>
+                  <td class="py-2.5 px-2 text-center cell-green">55.6%</td>
+                  <td class="py-2.5 px-2 text-center cell-red">2/36</td>
+                  <td class="py-2.5 px-2 text-center">1.14</td>
+                  <td class="py-2.5 px-2 text-center cell-green">77.2%</td>
+                </tr>
+                <tr class="bg-amberSoft/50 font-bold">
+                  <td class="py-2.5 px-3 font-sans text-forest">Policy D ★</td>
+                  <td class="py-2.5 px-2 text-center cell-amber">0.0%</td>
+                  <td class="py-2.5 px-2 text-center cell-green">0/36*</td>
+                  <td class="py-2.5 px-2 text-center">2.00</td>
+                  <td class="py-2.5 px-2 text-center cell-green">60.0%</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 5: UNIT ECONOMICS & BREAK-EVEN SIMULATOR -->
-    <section id="roi" class="border-b border-hairline py-16 sm:py-20">
-      <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 5 · Interactive Simulator</p>
-        <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          Unit economics &amp; break-even
-        </h2>
-        <p class="mt-4 text-muted text-base sm:text-lg max-w-3xl">
-          Stress-test the monthly cost model using the <strong>measured n=36 stress-test policy rates</strong> (Policy D: 2.00 fields/doc, 0/36 total leaks; Policy C: 1.14 fields/doc, 2/36 total leaks). Labor, penalty, and manual-entry defaults remain tagged as assumptions until replaced with measured operator timings.
+        <p class="mt-3 text-xs font-mono text-muted">
+          *Policy D routes 100% of totals to a human (assumes reviewer catches flagged errors). On the 12 clean base docs, conflating absent fields with low confidence false-flagged 41.7% (5/12 deliberately blank bills).
         </p>
+      </section>
 
-        <div class="mt-8 rounded-3xl bg-forest text-white p-6 sm:p-9">
-          <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/15">
-            <div>
-              <h3 class="text-2xl font-bold text-white">ROI Calculator</h3>
-              <p class="text-sm text-emerald-100/80 mt-0.5">Fixed tool cost (assumption): ₹1,000/mo · API cost (assumption): ₹1/invoice</p>
-            </div>
-            <div class="flex items-center gap-1 rounded-full bg-white/10 p-1" role="group" aria-label="Simulator policy toggle">
-              <button data-sim-policy="D" class="sim-policy-btn rounded-full px-4 py-1.5 text-xs font-mono font-bold transition">Policy D</button>
-              <button data-sim-policy="C" class="sim-policy-btn rounded-full px-4 py-1.5 text-xs font-mono font-bold transition">Policy C</button>
-            </div>
+      <!-- 6. DECISION LOG -->
+      <section id="prd-decisions" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 06 · Product Decision Log</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Three Core Trade-Offs &amp; Their Costs</h2>
+
+        <div class="mt-5 space-y-3 text-sm">
+          <div class="rounded-2xl bg-alabaster border border-hairline p-4">
+            <div class="font-bold text-forest">1. Separate <code class="font-mono text-xs">presence_status</code> from <code class="font-mono text-xs">confidence</code> (v2 Schema)</div>
+            <p class="mt-1 text-muted">Stops non-GST cash memos and missing headers from being conflated with low-confidence extraction errors.</p>
+            <p class="mt-1.5 text-xs text-ink"><strong class="font-mono text-[#8A6200]">Cost:</strong> Added schema complexity, prompt calibration work, and two distinct blank/review UI states for clerks to learn.</p>
           </div>
 
-          <div class="mt-6 grid md:grid-cols-2 gap-x-8 gap-y-5">
-            <div>
-              <label class="flex justify-between text-sm text-emerald-50" for="sl-vol">
-                <span>Monthly invoice volume</span>
-                <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-vol">500</span>
-              </label>
-              <input id="sl-vol" type="range" min="100" max="5000" step="100" value="500" class="mt-2 w-full" />
-            </div>
-
-            <div>
-              <label class="flex justify-between text-sm text-emerald-50" for="sl-manual">
-                <span>Manual entry time per bill (sec, assumption)</span>
-                <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-manual">360s</span>
-              </label>
-              <input id="sl-manual" type="range" min="60" max="900" step="30" value="360" class="mt-2 w-full" />
-            </div>
-
-            <div>
-              <label class="flex justify-between text-sm text-emerald-50" for="sl-rate">
-                <span>Clerk hourly rate (₹, assumption)</span>
-                <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-rate">₹250</span>
-              </label>
-              <input id="sl-rate" type="range" min="100" max="800" step="25" value="250" class="mt-2 w-full" />
-            </div>
-
-            <div>
-              <label class="flex justify-between text-sm text-emerald-50" for="sl-penalty">
-                <span>Wrong-total penalty (₹, assumption)</span>
-                <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-penalty">₹2,500</span>
-              </label>
-              <input id="sl-penalty" type="range" min="500" max="15000" step="500" value="2500" class="mt-2 w-full" />
-            </div>
-
-            <div class="md:col-span-2">
-              <label class="flex justify-between text-sm text-emerald-50" for="sl-rev">
-                <span>Review time per flagged field (sec, assumption)</span>
-                <span class="font-mono text-amberGuard font-bold tabular-nums" id="out-rev">25s</span>
-              </label>
-              <input id="sl-rev" type="range" min="10" max="120" step="5" value="25" class="mt-2 w-full" />
-            </div>
+          <div class="rounded-2xl bg-alabaster border border-hairline p-4">
+            <div class="font-bold text-forest">2. Mandatory <code class="font-mono text-xs">total_amount</code> Check (Policy D Launch Default)</div>
+            <p class="mt-1 text-muted">Protects against asymmetric AP error cost (~₹1.74 review time vs. ₹2,500+ wrong-total penalty, both assumptions) and eliminates unchecked leaks on heavy scans.</p>
+            <p class="mt-1.5 text-xs text-ink"><strong class="font-mono text-[#8A6200]">Cost:</strong> Holds v1 document-level STR at 0.0% and adds +0.86 fields/doc of review load over Policy C (2.00 vs. 1.14).</p>
           </div>
 
-          <div class="mt-8 pt-6 border-t border-white/15 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
-            <div class="rounded-2xl bg-white/5 p-4">
-              <div class="text-[11px] font-mono uppercase text-emerald-100/75">Manual Monthly Cost</div>
-              <div id="kpi-manual" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-white">₹12,500</div>
-            </div>
-            <div class="rounded-2xl bg-white/5 p-4">
-              <div class="text-[11px] font-mono uppercase text-emerald-100/75">AI + Review Cost</div>
-              <div id="kpi-ai" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-amberGuard">₹3,236</div>
-            </div>
-            <div class="rounded-2xl bg-white/5 p-4">
-              <div class="text-[11px] font-mono uppercase text-emerald-100/75">Net Monthly Savings</div>
-              <div id="kpi-savings" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-emerald-300">₹9,264</div>
-            </div>
-            <div class="rounded-2xl bg-white/5 p-4">
-              <div class="text-[11px] font-mono uppercase text-emerald-100/75">Break-Even Volume</div>
-              <div id="kpi-breakeven" class="mt-1 text-2xl sm:text-3xl font-display font-bold text-white">49 docs/mo</div>
-            </div>
+          <div class="rounded-2xl bg-alabaster border border-hairline p-4">
+            <div class="font-bold text-forest">3. Pre-Extraction Image Quality Gating (v2 Intake)</div>
+            <p class="mt-1 text-muted">Blocks severely blurred or compressed uploads upfront where accuracy fell from 98.3% to 26.7%.</p>
+            <p class="mt-1.5 text-xs text-ink"><strong class="font-mono text-[#8A6200]">Cost:</strong> Adds friction for field staff who must re-shoot photos; overly strict thresholds risk rejecting legible thermal receipts.</p>
           </div>
+        </div>
+      </section>
 
-          <p class="mt-5 text-xs text-emerald-100/75 leading-relaxed">
-            Powered by n=36 stress-tested synthetic policy rates: Policy D uses 0.0% (0/36) wrong-total leak and 2.00 fields/doc; Policy C uses 5.6% (2/36) measured stress-test leak and 1.14 fields/doc. Toggle between D and C to see how even a 2/36 leak rate wipes out Policy C's labor savings.
+      <!-- 7. METRICS, ROADMAP & RISKS -->
+      <section id="prd-metrics" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 07 · Success Metrics, Roadmap &amp; Open Risks</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Measuring v1 Safely &amp; Earning v2 Automation</h2>
+
+        <div class="mt-5 grid md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-forest text-white p-5">
+            <div class="font-mono text-[11px] uppercase text-amberGuard font-bold">v1 Primary Metric</div>
+            <div class="mt-1 text-xl font-display font-bold">Field Workload Reduction (60.0%)</div>
+            <p class="mt-1 text-xs text-emerald-50/85">2.00 vs. 5.00 fields/doc under Policy D on the 36-run stress set.</p>
+          </div>
+          <div class="rounded-2xl bg-sage text-white p-5">
+            <div class="font-mono text-[11px] uppercase text-emerald-100 font-bold">v2 North Star Metric</div>
+            <div class="mt-1 text-xl font-display font-bold">Document-Level STR (&lt;₹5,000 bills)</div>
+            <p class="mt-1 text-xs text-emerald-50/90">Unlocked only after blur gating, math checks, and duplicate detection ship.</p>
+          </div>
+        </div>
+
+        <div class="mt-5 grid sm:grid-cols-2 gap-5 text-sm">
+          <div>
+            <h3 class="text-lg font-bold text-forest">Proposed Production Targets</h3>
+            <ul class="mt-2 space-y-1 text-muted list-disc pl-5">
+              <li><strong>Unchecked Wrong-Total Rate:</strong> 0.0%</li>
+              <li><strong>Hallucination Rate:</strong> &lt; 2.0%</li>
+              <li><strong>High-Confidence Precision:</strong> &ge; 98.0%</li>
+              <li><strong>Batch Completion Rate:</strong> &ge; 99.5%</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-forest">Immediate Next Validation Steps</h3>
+            <ul class="mt-2 space-y-1 text-muted list-disc pl-5">
+              <li>Time 2–3 real operators (<code class="font-mono text-xs">informal, n=2–3</code>) to replace the 360s manual-entry assumption.</li>
+              <li>Benchmark 8–10 redacted real Indian bills separately from the synthetic stress set.</li>
+              <li>Measure real human catch rate on flagged totals to validate Policy D's safety assumption.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs font-mono text-muted">
+            Want to test the routing policies or upload a sample bill?
           </p>
+          <button
+            type="button"
+            data-open-demo
+            class="rounded-full bg-forest text-white font-semibold px-5 py-2.5 text-xs sm:text-sm hover:bg-forestMid transition"
+          >
+            Jump to Interactive Review Queue →
+          </button>
         </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 6: v2 ARCHITECTURE, POSTGRES SCHEMA & METRICS -->
-    <section class="border-b border-hairline py-16 sm:py-20">
-      <div class="max-w-[1000px] mx-auto px-5 sm:px-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Chapter 6 · v2 Architecture &amp; Metrics</p>
-        <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold text-forest max-w-2xl">
-          Metrics, proposed targets &amp; relational schema
-        </h2>
-
-        <!-- v1 Primary vs v2 North Star -->
-        <div class="mt-7 grid md:grid-cols-2 gap-4">
-          <div class="rounded-2xl bg-forest text-white p-6">
-            <div class="font-mono text-xs uppercase tracking-wider text-amberGuard font-bold">v1 Primary Metric (Launch)</div>
-            <h3 class="mt-1 text-2xl font-extrabold">Field Workload Reduction</h3>
-            <p class="mt-1.5 text-sm text-emerald-50/90">
-              <strong>60.0%</strong> on the n=36 stress-tested synthetic set (2.00 vs. 5.00 fields/doc under Policy D). Used in v1 because mandatory <code class="font-mono">total_amount</code> review intentionally locks doc-level STR at 0%.
-            </p>
-          </div>
-          <div class="rounded-2xl bg-sage text-white p-6">
-            <div class="font-mono text-xs uppercase tracking-wider text-emerald-100 font-bold">v2 North Star Metric</div>
-            <h3 class="mt-1 text-2xl font-extrabold">Document-Level STR</h3>
-            <p class="mt-1.5 text-sm text-emerald-50/95">
-              % of invoices requiring zero human review—unlocked in v2 for bills &lt;₹5,000 once deterministic math, image-quality gating, and duplicate checks pass.
-            </p>
-          </div>
-        </div>
-
-        <p class="mt-6 font-mono text-xs uppercase tracking-wider text-muted font-bold">Proposed Production Targets</p>
-        <div class="mt-2.5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Proposed Target 1</div>
-            <div class="mt-1 font-display font-bold text-lg text-forest">0.0%</div>
-            <p class="text-xs text-muted mt-0.5">Wrong-Total Leak Rate</p>
-          </div>
-          <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Proposed Target 2</div>
-            <div class="mt-1 font-display font-bold text-lg text-forest">&lt; 2.0%</div>
-            <p class="text-xs text-muted mt-0.5">Hallucination Rate</p>
-          </div>
-          <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Proposed Target 3</div>
-            <div class="mt-1 font-display font-bold text-lg text-forest">&ge; 98.0%</div>
-            <p class="text-xs text-muted mt-0.5">High-Confidence Precision</p>
-          </div>
-          <div class="rounded-2xl bg-white border border-hairline p-4">
-            <div class="font-mono text-xs font-bold text-sage">Proposed Target 4</div>
-            <div class="mt-1 font-display font-bold text-lg text-forest">&ge; 99.5%</div>
-            <p class="text-xs text-muted mt-0.5">Batch Completion Rate</p>
-          </div>
-        </div>
-
-        <!-- v2 PostgreSQL Schema Summary -->
-        <div class="mt-8 rounded-2xl bg-white border border-hairline p-6">
-          <h3 class="text-xl font-bold text-forest">v2 PostgreSQL Schema (Production Spec)</h3>
-          <p class="mt-2 text-sm text-muted">
-            <strong class="text-ink">Core Tables:</strong>
-            <span class="font-mono text-xs leading-relaxed">
-              users, roles, vendors, routing_policies, invoices, invoice_line_items, extraction_runs, extracted_fields, human_reviews, review_field_edits, exception_types, cost_centers
-            </span>
-          </p>
-
-          <div class="mt-4 grid md:grid-cols-3 gap-4 text-sm">
-            <div class="rounded-xl bg-alabaster border border-hairline p-4">
-              <div class="font-mono text-xs font-bold text-forest">invoice_exception_flags</div>
-              <div class="text-[11px] font-mono text-sage mt-0.5">M:N · invoices ↔ exception_types</div>
-              <p class="mt-2 text-xs text-muted">Supports multiple simultaneous flags (e.g., <code class="font-mono">MANDATORY_TOTAL_CHECK</code> + <code class="font-mono">DUPLICATE_INVOICE</code>) per bill.</p>
-            </div>
-            <div class="rounded-xl bg-alabaster border border-hairline p-4">
-              <div class="font-mono text-xs font-bold text-forest">invoice_cost_center_allocations</div>
-              <div class="text-[11px] font-mono text-sage mt-0.5">M:N · invoices ↔ cost_centers</div>
-              <p class="mt-2 text-xs text-muted">Splits a single vendor bill across warehouses, ad budgets, retail stores, or project sites.</p>
-            </div>
-            <div class="rounded-xl bg-alabaster border border-hairline p-4">
-              <div class="font-mono text-xs font-bold text-forest">user_roles</div>
-              <div class="text-[11px] font-mono text-sage mt-0.5">M:N · users ↔ roles</div>
-              <p class="mt-2 text-xs text-muted">Lets SMB staff act as both <code class="font-mono">AP_CLERK</code> and <code class="font-mono">FINANCE_APPROVER</code> seamlessly.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- What I Didn't Test -->
-        <div class="mt-6 rounded-2xl bg-white border border-hairline p-6">
-          <h3 class="text-xl font-bold text-forest">What I Didn't Test (Known Limits)</h3>
-          <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc pl-5">
-            <li><strong>No large corpus of real scans yet:</strong> Evaluation covers 12 clean synthetic invoices and 36 degraded stress-test variants; a separate redacted real-bill benchmark is next.</li>
-            <li><strong>No measured manual baseline yet:</strong> ROI labor sliders use illustrative assumptions (360s manual, 25s/field review) until replaced with timed operator runs.</li>
-            <li><strong>No line-item accuracy scoring:</strong> Line items (<code class="font-mono text-xs">SN / Item / Qty / Price / Amt</code>) are displayed for visual context in v1 and excluded from the 5-field score.</li>
-            <li><strong>No load or abuse testing:</strong> Endpoint protection is scoped for a portfolio demo (4 MB cap, magic-byte MIME check, lightweight IP limit, and API spend cap).</li>
-          </ul>
-        </div>
-
-        <!-- High-Contrast Amber Recommendation Card -->
-        <div class="mt-8 rounded-3xl bg-amberGuard text-forest p-7 sm:p-10">
-          <p class="font-mono text-xs uppercase tracking-widest font-bold">The Recommendation</p>
-          <h3 class="mt-2 text-2xl sm:text-4xl font-extrabold max-w-2xl leading-tight">
-            Launch Policy D first, fix absent-field flagging second, graduate clean low-value bills to Policy C third.
-          </h3>
-          <p class="mt-3 text-sm sm:text-base font-medium max-w-3xl text-forest/90">
-            The n=36 stress test proves why: Policy D blocked all 6 wrong totals (0/36 leaks) while cutting 60.0% of review work, whereas Policy C leaked 2/36 wrong totals on heavy scans. Keep human eyes on every <code class="font-mono bg-white/40 px-1 rounded">total_amount</code> in v1, and only graduate &lt;₹5,000 bills to Policy C after adding blur/quality gating, <code class="font-mono bg-white/40 px-1 rounded">presence_status</code>, and arithmetic checks.
-          </p>
-        </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </div>
+  </div>
 
   <!-- FOOTER LINKS HUB -->
-  <footer class="bg-white py-12">
+  <footer class="bg-white py-12 border-t border-hairline">
     <div class="max-w-[1000px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
       <div>
         <div class="font-display font-bold text-lg text-forest">BillFlow AI · Shishir Singh</div>
         <p class="text-xs text-muted mt-1">
-          Accounts Payable Invoice Extractor &amp; Human Review Queue · Built with Python, google-genai, Pydantic, Streamlit &amp; PostgreSQL (v2 spec).
+          Accounts Payable Invoice Extractor &amp; Human Review Queue · Python, google-genai, Pydantic &amp; Vercel.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm font-semibold">
+        <button
+          type="button"
+          data-open-prd
+          class="rounded-full border border-hairline text-forest px-5 py-2.5 hover:bg-alabaster transition"
+        >
+          View PRD Tab
+        </button>
         <a href="https://github.com/shishir-sing/invoice-extractor" target="_blank" rel="noopener noreferrer" class="rounded-full bg-forest text-white px-5 py-2.5 hover:bg-forestMid transition">
           GitHub Repository
         </a>
         <a href="https://docs.google.com/document/d/15b3I9RzsWDm5dojul7JKF511V_57MpO6OhiIqNQRbvE/edit" target="_blank" rel="noopener noreferrer" class="rounded-full border border-hairline text-forest px-5 py-2.5 hover:bg-alabaster transition">
-          Google Doc PRD
+          Google Doc PRD ↗
         </a>
       </div>
     </div>
@@ -695,13 +1134,75 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
 
+      // Scroll progress bar
       const prog = document.getElementById("scroll-progress");
-      window.addEventListener("scroll", () => {
+      function updateProgress() {
         const h = document.documentElement.scrollHeight - window.innerHeight;
         const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
         prog.style.width = pct + "%";
+      }
+      window.addEventListener("scroll", updateProgress);
+
+      // Top Navbar Tab Switching (Case Study & Demo <-> PRD)
+      const viewStudy = document.getElementById("view-study");
+      const viewPrd = document.getElementById("view-prd");
+      const navTabBtns = document.querySelectorAll(".nav-view-btn");
+      let currentView = "study";
+
+      function switchView(targetView, scrollToSelector) {
+        currentView = targetView === "prd" ? "prd" : "study";
+        const isPrd = currentView === "prd";
+
+        viewStudy.classList.toggle("hidden", isPrd);
+        viewPrd.classList.toggle("hidden", !isPrd);
+
+        navTabBtns.forEach((btn) => {
+          const active = btn.dataset.viewTab === currentView;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          btn.className =
+            "nav-view-btn rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-mono font-bold transition " +
+            (active
+              ? "bg-amberGuard text-forest shadow-sm"
+              : "text-emerald-100/85 hover:text-white");
+        });
+
+        if (isPrd && !scrollToSelector) {
+          history.replaceState(null, "", "#prd");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (!isPrd && scrollToSelector) {
+          history.replaceState(null, "", scrollToSelector);
+          const el = document.querySelector(scrollToSelector);
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        } else if (!isPrd) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        setTimeout(updateProgress, 120);
+      }
+
+      navTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.viewTab));
+      });
+      document.getElementById("nav-brand").addEventListener("click", () => switchView("study"));
+      document.getElementById("nav-jump-demo").addEventListener("click", () => switchView("study", "#decision"));
+      document.querySelectorAll("[data-open-prd]").forEach((el) => {
+        el.addEventListener("click", () => switchView("prd"));
+      });
+      document.querySelectorAll("[data-open-study]").forEach((el) => {
+        el.addEventListener("click", () => switchView("study"));
+      });
+      document.querySelectorAll("[data-open-demo]").forEach((el) => {
+        el.addEventListener("click", () => switchView("study", "#decision"));
       });
 
+      // Respect #prd hash on initial load
+      if (window.location.hash.startsWith("#prd")) {
+        switchView("prd");
+      } else {
+        switchView("study");
+      }
+
+      // Sample Invoices & Review Queue
       const SAMPLE_INVOICES = [
         {
           id: "inv01.pdf",
@@ -994,12 +1495,14 @@
         }
       });
 
+      // ROI Simulator
       let simPolicy = "D";
       const slVol = document.getElementById("sl-vol");
       const slManual = document.getElementById("sl-manual");
       const slRate = document.getElementById("sl-rate");
       const slPenalty = document.getElementById("sl-penalty");
       const slRev = document.getElementById("sl-rev");
+      const slHeavy = document.getElementById("sl-heavy");
 
       function renderSimButtons() {
         document.querySelectorAll(".sim-policy-btn").forEach((btn) => {
@@ -1017,18 +1520,19 @@
         const rate = Number(slRate.value);
         const penalty = Number(slPenalty.value);
         const revSec = Number(slRev.value);
+        const heavyPct = Number(slHeavy.value);
 
         document.getElementById("out-vol").textContent = vol.toLocaleString("en-IN");
         document.getElementById("out-manual").textContent = manualSec + "s";
         document.getElementById("out-rate").textContent = "₹" + rate.toLocaleString("en-IN");
         document.getElementById("out-penalty").textContent = "₹" + penalty.toLocaleString("en-IN");
         document.getElementById("out-rev").textContent = revSec + "s";
+        document.getElementById("out-heavy").textContent = heavyPct + "%";
 
         const FIXED_TOOL = 1000;
         const API_PER_DOC = 1;
-        // Measured n=36 stress-tested synthetic rates
         const avgFields = simPolicy === "D" ? 2.0 : 1.14;
-        const leakRate = simPolicy === "D" ? 0.0 : 2 / 36;
+        const leakRate = simPolicy === "D" ? 0.0 : (heavyPct / 100) * (2 / 12);
 
         const manualPerDoc = (manualSec / 3600) * rate;
         const reviewPerDoc = avgFields * (revSec / 3600) * rate;
@@ -1052,7 +1556,7 @@
           updateSim();
         });
       });
-      [slVol, slManual, slRate, slPenalty, slRev].forEach((s) => s.addEventListener("input", updateSim));
+      [slVol, slManual, slRate, slPenalty, slRev, slHeavy].forEach((s) => s.addEventListener("input", updateSim));
 
       renderWorkspace();
       renderLog();
