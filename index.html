@@ -756,7 +756,7 @@
     </main>
   </div>
 
-  <!-- ========================================================= -->
+  <<!-- ========================================================= -->
   <!-- VIEW 2: PRODUCT REQUIREMENTS DOCUMENT (PRD)               -->
   <!-- ========================================================= -->
   <div id="view-prd" role="tabpanel" class="hidden">
@@ -802,11 +802,16 @@
         <div class="mt-8 pt-6 border-t border-white/15 flex flex-wrap gap-2 text-xs font-mono">
           <a href="#prd-summary" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">1. Summary</a>
           <a href="#prd-users" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">2. Problem &amp; Users</a>
-          <a href="#prd-scope" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">3. Scope</a>
-          <a href="#prd-reqs" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">4. Functional &amp; Safety Specs</a>
-          <a href="#prd-eval" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">5. Stress-Test Data</a>
-          <a href="#prd-decisions" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">6. Decision Log</a>
-          <a href="#prd-metrics" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">7. Metrics &amp; v2</a>
+          <a href="#prd-stories" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">3. User Stories</a>
+          <a href="#prd-scope" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">4. Scope</a>
+          <a href="#prd-requirements" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">5. Requirements</a>
+          <a href="#prd-reqs" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">6. Safety &amp; Privacy</a>
+          <a href="#prd-eval" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">7. Stress-Test Data</a>
+          <a href="#prd-decisions" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">8. Decision Log</a>
+          <a href="#prd-metrics" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">9. Metrics</a>
+          <a href="#prd-rollout" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">10. Rollout</a>
+          <a href="#prd-risks" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">11. Risks</a>
+          <a href="#prd-alternatives" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-emerald-50 transition">12. Alternatives &amp; Open Qs</a>
         </div>
       </div>
     </header>
@@ -819,9 +824,11 @@
         <p class="mt-3 text-sm sm:text-base text-muted leading-relaxed">
           <strong>Core Thesis:</strong> Let the model do the typing; keep a person on every total. Indian SMBs and government/public-sector offices receive supplier invoices as mixed digital PDFs, paper scans, and skewed smartphone photos. Pure manual entry wastes clerk hours, while naive "zero-touch" AI leaks silent grand-total errors on degraded scans. BillFlow AI v1 pre-fills 5 header fields via Gemini structured output and enforces mandatory human sign-off on <code class="font-mono text-xs bg-alabaster px-1.5 py-0.5 rounded border border-hairline">total_amount</code> alongside low/medium-confidence fields (Policy D).
         </p>
-        <div class="mt-5 rounded-2xl bg-sageSoft/60 border border-sage/25 p-5 text-sm text-ink leading-relaxed">
-          <strong class="font-mono text-xs uppercase tracking-wider text-sage block mb-1">Context &amp; Origin</strong>
-          Motivated by hands-on observation during a summer engineering internship at <strong>Indian Railways</strong> (cross-department inventory &amp; document reconciliation) and recurring bill/voucher entry workflows inside a <strong>government organization</strong>. In both settings, audit compliance makes silent payment-amount mistakes unacceptable, making human-verified assisted entry the only viable v1 wedge.
+        <div class="mt-5 rounded-2xl bg-sageSoft/60 border border-sage/25 p-5 text-sm text-ink leading-relaxed space-y-2">
+          <strong class="font-mono text-xs uppercase tracking-wider text-sage block">Context &amp; Origin</strong>
+          <p><strong>Observed:</strong> I saw staff key supplier bills by hand at a railway workshop and in a government office.</p>
+          <p><strong>Assumed:</strong> Everything else in this PRD—including Indian SMB invoice volumes, manual entry times, clerk hourly rates, wrong-total error penalties, and buyer preferences around assisted review—is assumed.</p>
+          <p class="text-xs font-mono text-forest/90 pt-1">Tested on synthetic private-sector-style invoices; public-sector workflows differ and I have not tested them.</p>
         </div>
       </section>
 
@@ -863,9 +870,37 @@
         </div>
       </section>
 
-      <!-- 3. SCOPE -->
+      <!-- 3. USER STORIES -->
+      <section id="prd-stories" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 03 · User Stories</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Clerk &amp; Finance Manager Workflows</h2>
+
+        <div class="mt-5 grid md:grid-cols-2 gap-4 text-sm">
+          <div class="rounded-2xl bg-sageSoft/40 border border-sage/25 p-5 space-y-3">
+            <div class="font-mono text-xs uppercase font-bold text-sage">AP Clerk (Ramesh)</div>
+            <p class="text-ink leading-relaxed">
+              <strong class="font-mono text-xs text-forest">US-01:</strong> As an AP clerk, I want the extractor to pre-fill vendor name, GSTIN, invoice number, normalized date, and total amount from uploaded PDFs or phone photos, so that I do not have to type every field by hand.
+            </p>
+            <p class="text-ink leading-relaxed">
+              <strong class="font-mono text-xs text-forest">US-02:</strong> As an AP clerk, I want uncertain fields and the grand total highlighted side-by-side against the invoice preview, so that my eyes jump straight to what needs checking before I approve or save corrections.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-amberSoft/40 border border-amberGuard/40 p-5 space-y-3">
+            <div class="font-mono text-xs uppercase font-bold text-[#8A6200]">Finance Manager (Priya)</div>
+            <p class="text-ink leading-relaxed">
+              <strong class="font-mono text-xs text-forest">US-03:</strong> As a finance manager, I want Policy D to route every invoice's grand total to a human reviewer by default, so that overconfident model mistakes on blurry scans do not pass unchecked into vendor payouts.
+            </p>
+            <p class="text-ink leading-relaxed">
+              <strong class="font-mono text-xs text-forest">US-04:</strong> As a finance manager, I want a review log of human approvals, field edits, and review times alongside an ROI simulator, so that I can verify oversight and evaluate net monthly savings before approving rollout.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SCOPE -->
       <section id="prd-scope" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 03 · Scope Boundaries</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 04 · Scope Boundaries</p>
         <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">v1 Shipped Prototype vs. v2 Non-Goals</h2>
 
         <div class="mt-5 grid md:grid-cols-2 gap-5">
@@ -893,9 +928,78 @@
         </div>
       </section>
 
-      <!-- 4. FUNCTIONAL & SAFETY REQUIREMENTS -->
+      <!-- 5. REQUIREMENTS -->
+      <section id="prd-requirements" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 05 · Requirements</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Prototype Requirements &amp; Acceptance Criteria</h2>
+
+        <div class="mt-5 overflow-x-auto rounded-2xl border border-hairline">
+          <table class="w-full min-w-[640px] text-left text-xs sm:text-sm">
+            <thead class="bg-forest text-white font-mono text-xs uppercase">
+              <tr>
+                <th class="py-3 px-3.5">ID</th>
+                <th class="py-3 px-3.5">Requirement</th>
+                <th class="py-3 px-3 text-center">Priority</th>
+                <th class="py-3 px-3.5">Acceptance Criterion</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-01</td>
+                <td class="py-3 px-3.5 text-ink">Extract 5 header fields (<code class="font-mono text-xs">vendor_name</code>, <code class="font-mono text-xs">gstin</code>, <code class="font-mono text-xs">invoice_number</code>, <code class="font-mono text-xs">invoice_date</code>, <code class="font-mono text-xs">total_amount</code>) with per-field confidence.</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">P0</td>
+                <td class="py-3 px-3.5 text-muted">Valid PDF/JPG/PNG uploads return JSON matching the Pydantic schema with <code class="font-mono text-xs">high / medium / low</code> confidence per field, normalized dates, and blank/null when absent.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-02</td>
+                <td class="py-3 px-3.5 text-ink">Route fields using Policies A–D, defaulting to Policy D.</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">P0</td>
+                <td class="py-3 px-3.5 text-muted">Under Policy D, every <code class="font-mono text-xs">low</code> or <code class="font-mono text-xs">medium</code> field and <code class="font-mono text-xs">total_amount</code> are highlighted for review; toggling Policies A–D updates the flagged-field count immediately.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-03</td>
+                <td class="py-3 px-3.5 text-ink">Provide a side-by-side human review queue for sample bills and live uploads.</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">P0</td>
+                <td class="py-3 px-3.5 text-muted">Reviewer sees the invoice preview alongside editable inputs for all 5 fields, a running review timer, and Approve / Save corrections actions.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-04</td>
+                <td class="py-3 px-3.5 text-ink">Enforce upload size, file-type, rate-limit, and memory-only safety on <code class="font-mono text-xs">/api/extract</code>.</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">P0</td>
+                <td class="py-3 px-3.5 text-muted">Files over 4 MB return HTTP 413; non-PDF/JPG/PNG magic bytes return HTTP 400; exceeding 10 req / 10 min per IP returns HTTP 429; uploaded bytes are not persisted to storage.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-05</td>
+                <td class="py-3 px-3.5 text-ink">Automatically fall back across Gemini models on transient API errors.</td>
+                <td class="py-3 px-3 text-center font-mono cell-amber">P1</td>
+                <td class="py-3 px-3.5 text-muted">If <code class="font-mono text-xs">gemini-3.8-flash</code> fails, the pipeline retries on <code class="font-mono text-xs">gemini-3.5-flash-lite</code> and reports which model succeeded in the UI badge.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-06</td>
+                <td class="py-3 px-3.5 text-ink">Display extracted line items (<code class="font-mono text-xs">SN / Item / Qty / Price / Amt</code>) for reviewer context.</td>
+                <td class="py-3 px-3 text-center font-mono cell-amber">P1</td>
+                <td class="py-3 px-3.5 text-muted">Line items render in the table below the 5 header fields when present (or show an empty state) and remain clearly labeled as display-only and excluded from the 5-field score.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-07</td>
+                <td class="py-3 px-3.5 text-ink">Record reviewer actions in an in-page audit log preview (<code class="font-mono text-xs">review_log.csv</code>).</td>
+                <td class="py-3 px-3 text-center font-mono cell-amber">P1</td>
+                <td class="py-3 px-3.5 text-muted">Clicking Approve or Save corrections appends a row with <code class="font-mono text-xs">doc_id</code>, <code class="font-mono text-xs">policy</code>, <code class="font-mono text-xs">action</code>, <code class="font-mono text-xs">time_spent_sec</code>, <code class="font-mono text-xs">fields_edited</code>, and <code class="font-mono text-xs">status</code>; Reset log clears the table.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-mono font-bold text-forest whitespace-nowrap">REQ-08</td>
+                <td class="py-3 px-3.5 text-ink">Provide an interactive ROI and heavy-scan sensitivity simulator comparing Policy D and Policy C.</td>
+                <td class="py-3 px-3 text-center font-mono cell-green">P2</td>
+                <td class="py-3 px-3.5 text-muted">Adjusting policy toggle or assumption sliders recalculates manual monthly cost, AI + review + risk cost, net monthly savings, and break-even volume live.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. FUNCTIONAL & SAFETY REQUIREMENTS -->
       <section id="prd-reqs" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 04 · Functional &amp; Endpoint Specifications</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 06 · Functional &amp; Endpoint Specifications</p>
         <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Extraction Schema, Routing Policies &amp; Guardrails</h2>
 
         <div class="mt-5 grid md:grid-cols-2 gap-5 text-sm">
@@ -915,15 +1019,15 @@
               <li><strong class="text-forest">Payload Limit:</strong> Strict 4 MB server-side cap (<code class="font-mono text-xs">HTTP 413</code>).</li>
               <li><strong class="text-forest">MIME Verification:</strong> Magic-byte inspection for <code class="font-mono text-xs">PDF</code>, <code class="font-mono text-xs">JPG</code>, <code class="font-mono text-xs">PNG</code> only (<code class="font-mono text-xs">HTTP 400</code> on spoofed/corrupt files).</li>
               <li><strong class="text-forest">Abuse Control:</strong> Warm-instance per-IP limiter (10 req / 10 min → <code class="font-mono text-xs">HTTP 429</code>) + API billing spend cap.</li>
-              <li><strong class="text-forest">Privacy:</strong> Files are processed strictly in memory and never stored; UI warns users not to upload personal data.</li>
+              <li><strong class="text-forest">Privacy:</strong> Files are sent to Google's Gemini API for extraction. Files are processed strictly in memory by this app and never stored; UI warns users not to upload personal data.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- 5. EVALUATION & STRESS-TEST RESULTS -->
+      <!-- 7. EVALUATION & STRESS-TEST RESULTS -->
       <section id="prd-eval" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 05 · Evaluation &amp; Empirical Evidence</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 07 · Evaluation &amp; Empirical Evidence</p>
         <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Stress Test: 12 Base Synthetic Invoices × 3 Quality Levels (36 Runs)</h2>
         <p class="mt-2 text-sm text-muted leading-relaxed">
           Clean synthetic bills alone showed 0 wrong-total leaks across all policies—exposing workload differences but hiding risk. Degrading all 12 base invoices across mild, medium, and heavy distortion (<code class="font-mono text-xs">degrade.py</code> + <code class="font-mono text-xs">run_stress.py</code>) revealed the true failure mode.
@@ -1018,9 +1122,9 @@
         </p>
       </section>
 
-      <!-- 6. DECISION LOG -->
+      <!-- 8. DECISION LOG -->
       <section id="prd-decisions" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 06 · Product Decision Log</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 08 · Product Decision Log</p>
         <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Three Core Trade-Offs &amp; Their Costs</h2>
 
         <div class="mt-5 space-y-3 text-sm">
@@ -1044,9 +1148,9 @@
         </div>
       </section>
 
-      <!-- 7. METRICS, ROADMAP & RISKS -->
+      <!-- 9. METRICS & VALIDATION -->
       <section id="prd-metrics" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 07 · Success Metrics, Roadmap &amp; Open Risks</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 09 · Success Metrics &amp; Next Validation</p>
         <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Measuring v1 Safely &amp; Earning v2 Automation</h2>
 
         <div class="mt-5 grid md:grid-cols-2 gap-4">
@@ -1078,6 +1182,131 @@
               <li>Time 2–3 real operators (<code class="font-mono text-xs">informal, n=2–3</code>) to replace the 360s manual-entry assumption.</li>
               <li>Benchmark 8–10 redacted real Indian bills separately from the synthetic stress set.</li>
               <li>Measure real human catch rate on flagged totals to validate Policy D's safety assumption.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. ROLLOUT -->
+      <section id="prd-rollout" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 10 · Rollout Plan</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Phased Release &amp; Entry Conditions</h2>
+
+        <div class="mt-5 grid md:grid-cols-3 gap-4 text-sm">
+          <div class="rounded-2xl bg-alabaster border border-hairline p-5 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 1 · Shadow Mode</div>
+              <p class="mt-2 text-muted leading-relaxed">
+                Run BillFlow AI in parallel with existing manual entry without posting extracted values to accounting, logging real-bill errors and baseline clerk entry time.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+              <strong class="font-mono text-forest">Entry condition:</strong> Prototype passes schema, magic-byte MIME, size-cap, and model-fallback checks on test bills, and privacy disclosure for external API processing is approved.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-alabaster border border-hairline p-5 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 2 · Small Pilot</div>
+              <p class="mt-2 text-muted leading-relaxed">
+                Move a small AP group onto the Policy D review queue as their assisted entry workflow, keeping a person on every grand total and every low/medium-confidence field.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+              <strong class="font-mono text-forest">Entry condition:</strong> Shadow mode completes on real invoices with operator timing and reviewer catch rate measured, and the <code class="font-mono">presence_status</code> vs. <code class="font-mono">confidence</code> fix is verified.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-alabaster border border-hairline p-5 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-xs uppercase font-bold text-sage">Phase 3 · Wider Release</div>
+              <p class="mt-2 text-muted leading-relaxed">
+                Expand Policy D across the broader AP queue, and selectively graduate clean &lt;₹5,000 bills toward straight-through approval only where automated checks pass.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-hairline text-xs text-ink">
+              <strong class="font-mono text-forest">Entry condition:</strong> Small pilot meets the proposed production targets in Section 09 (0.0% unchecked wrong totals, &lt;2.0% hallucinations, &ge;98.0% high-confidence precision, &ge;99.5% batch completion) with quality gating, math checks, and duplicate detection live.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. RISKS -->
+      <section id="prd-risks" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 11 · Risks</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Key Risks &amp; Mitigations</h2>
+
+        <div class="mt-5 overflow-x-auto rounded-2xl border border-hairline">
+          <table class="w-full min-w-[640px] text-left text-xs sm:text-sm">
+            <thead class="bg-forest text-white font-mono text-xs uppercase">
+              <tr>
+                <th class="py-3 px-3.5">Risk</th>
+                <th class="py-3 px-3 text-center">Likelihood (My Judgement)</th>
+                <th class="py-3 px-3.5">Impact</th>
+                <th class="py-3 px-3.5">Mitigation</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="py-3 px-3.5 font-semibold text-forest">Human reviewer fatigue / rubber-stamping flagged totals</td>
+                <td class="py-3 px-3 text-center font-mono cell-amber">M</td>
+                <td class="py-3 px-3.5 text-muted">Flagged wrong totals still slip into payout because Policy D only guarantees display, not human catch rate.</td>
+                <td class="py-3 px-3.5 text-ink">Measure real human catch rate in shadow mode and small pilot; add deterministic arithmetic cross-checks in v2.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-semibold text-forest">Heavy scan blur or compression causing overconfident errors</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">H</td>
+                <td class="py-3 px-3.5 text-muted">Accuracy fell from 98.3% to 26.7% on heavy degradation, leaking wrong totals under confidence-only policies.</td>
+                <td class="py-3 px-3.5 text-ink">Default to Policy D in v1; add pre-extraction image quality gating in v2 to prompt retakes before calling the LLM.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-semibold text-forest">False-flagging legitimately absent fields (e.g., cash memos without GSTIN)</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">H</td>
+                <td class="py-3 px-3.5 text-muted">Inflates clerk review load and trains reviewers to ignore amber highlights.</td>
+                <td class="py-3 px-3.5 text-ink">Separate <code class="font-mono text-xs">presence_status</code> from <code class="font-mono text-xs">confidence</code> in the v2 schema and UI.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-semibold text-forest">Domain shift from synthetic bills to real SMB or public-sector documents</td>
+                <td class="py-3 px-3 text-center font-mono cell-red">H</td>
+                <td class="py-3 px-3.5 text-muted">Stamps, handwriting, multi-page layouts, and untested public-sector formats may lower extraction reliability.</td>
+                <td class="py-3 px-3.5 text-ink">Benchmark redacted real invoices separately in shadow mode before piloting; do not extrapolate synthetic results to public-sector workflows.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-semibold text-forest">Personal or confidential invoice data uploaded to an external API</td>
+                <td class="py-3 px-3 text-center font-mono cell-amber">M</td>
+                <td class="py-3 px-3.5 text-muted">Unintended exposure of vendor or personal details if users ignore demo boundaries.</td>
+                <td class="py-3 px-3.5 text-ink">Disclose that files are sent to Google's Gemini API for extraction, warn against uploading personal data, process in memory without storage, and review data terms before real-bill pilots.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-semibold text-forest">LLM throttling, downtime, or demo endpoint abuse</td>
+                <td class="py-3 px-3 text-center font-mono cell-amber">M</td>
+                <td class="py-3 px-3.5 text-muted">Failed live extractions or unexpected API billing on the public prototype.</td>
+                <td class="py-3 px-3.5 text-ink">Fallback from <code class="font-mono text-xs">gemini-3.8-flash</code> to <code class="font-mono text-xs">gemini-3.5-flash-lite</code>, 4 MB cap, magic-byte MIME validation, per-IP rate limit (10 req / 10 min), and API spend cap.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12. ALTERNATIVES & OPEN QUESTIONS -->
+      <section id="prd-alternatives" class="rounded-3xl bg-white border border-hairline p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-widest text-sage font-bold">Section 12 · Alternatives &amp; Open Questions</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-forest">Unexplored Alternatives &amp; Key Unknowns</h2>
+
+        <div class="mt-5 space-y-5 text-sm">
+          <div class="rounded-2xl bg-alabaster border border-hairline p-5">
+            <h3 class="text-base font-bold text-forest">Alternatives Considered</h3>
+            <p class="mt-2 font-mono text-xs sm:text-sm text-muted">[TBD: I will research existing invoice-capture tools]</p>
+          </div>
+
+          <div class="rounded-2xl bg-alabaster border border-hairline p-5">
+            <h3 class="text-base font-bold text-forest">Open Questions</h3>
+            <ul class="mt-2 space-y-2 text-muted list-disc pl-5">
+              <li>What is the actual manual entry time across real clerks on everyday invoices, and how does that shift the ROI break-even point?</li>
+              <li>What share of flagged wrong totals do human reviewers actually catch under normal workload in Policy D?</li>
+              <li>What proportion of incoming real-world bills fall into the heavy-blur tier, and where should the v2 quality-gating threshold sit so readable thermal receipts are not rejected?</li>
+              <li>How do extraction errors change on real Indian SMB bills with stamps, multi-page line tables, or handwritten notes—and what separate requirements would public-sector voucher workflows introduce?</li>
+              <li>What data-handling assurances do finance managers require before sending live supplier bills to an external LLM API?</li>
             </ul>
           </div>
         </div>
